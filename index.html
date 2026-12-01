@@ -955,6 +955,17 @@
                     </ul>
                 </div>
 
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-blue-900">Sinkronisasi Foto & Produk Online:</span>
+                        <span id="publish-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Belum Publish</span>
+                    </div>
+                    <button type="button" id="btn-publish-catalog" onclick="publishOnlineCatalog(false)" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i class="ph-bold ph-cloud-arrow-up text-base"></i>
+                        <span>Publikasikan / Update Katalog & Foto</span>
+                    </button>
+                </div>
+
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Katalog Pelanggan (Tanpa Kasir)</label>
                     <div class="flex gap-2">
@@ -1050,7 +1061,7 @@
         // 1. Tempel URL Web App Google Apps Script Anda di dalam tanda kutip di bawah.
         // 2. Setelah URL diisi, hapus kode demo di BUILTIN_DEMO_KEYS (sisakan {}).
         // =========================================================================
-        const LICENSE_SERVER_URL ='https://script.google.com/macros/s/AKfycbz4t2sMkBLlV1-2dkk5o9cg_xzX03vpnyYpuJckRauKoAseb17gRVBo9g1emt8rHLty/exec'
+        const LICENSE_SERVER_URL = 'https://script.google.com/macros/s/AKfycbz4t2sMkBLlV1-2dkk5o9cg_xzX03vpnyYpuJckRauKoAseb17gRVBo9g1emt8rHLty/exec';
         const FREE_MAX_PRODUCTS = 50;  // Batas maksimal katalog untuk versi Gratis (Trial)
 
         // Kode uji coba offline sebelum Anda mengisi LICENSE_SERVER_URL di atas:
@@ -2300,26 +2311,33 @@
             renderCatalog();
             renderCategoryFilters();
             updateKPIs();
+            if (localStorage.getItem('agro_catalog_published') === 'true') {
+                publishOnlineCatalog(true);
+            }
         }
 
         function deleteProduct(productId) {
-            products = products.filter(p => p.id !== productId);
+            const idx = products.findIndex(p => p.id === productId);
+            if (idx === -1) return;
+            const removed = products.splice(idx, 1)[0];
             saveState();
             renderInventoryTable();
             renderCatalog();
             renderCategoryFilters();
             updateKPIs();
-            showToast('Produk dihapus dari daftar');
+            showToast(`Produk "${removed.name}" telah dihapus.`, 'warning');
+            if (localStorage.getItem('agro_catalog_published') === 'true') {
+                publishOnlineCatalog(true);
+            }
         }
 
-        // --- 9. PROFIT & LOSS REPORT (HARI, MINGGU, BULAN, TAHUN) ---
+        // --- 9. PROFIT & LOSS REPORT + VOID TRANSACTION ---
         function setFinancePeriod(period) {
-            if (!isProActive() && period !== 'day') {
-                showToast('Laporan Mingguan, Bulanan & Tahunan khusus Versi Pro!', 'warning');
+            if (period !== 'day' && !isProActive()) {
+                showToast('Laporan Minggu, Bulan & Tahun khusus versi Lisensi Pro!', 'warning');
                 openLicenseModal();
                 return;
             }
-
             currentFinancePeriod = period;
             document.querySelectorAll('.fin-period-btn').forEach(btn => {
                 if (btn.dataset.period === period) {
@@ -2333,44 +2351,42 @@
             renderFinanceReport();
         }
 
-        function isWithinPeriod(timestamp, period) {
+        function isTimestampInPeriod(ts, period) {
+            const d = new Date(ts);
             const now = new Date();
-            const date = new Date(timestamp);
             if (period === 'day') {
-                return date.toDateString() === now.toDateString();
+                return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
             } else if (period === 'week') {
-                const weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
-                return date >= weekAgo;
+                const diffDays = (now.getTime() - ts) / (1000 * 3600 * 24);
+                return diffDays >= 0 && diffDays <= 7;
             } else if (period === 'month') {
-                return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
             } else if (period === 'year') {
-                return date.getFullYear() === now.getFullYear();
+                return d.getFullYear() === now.getFullYear();
             }
             return true;
         }
 
         function renderFinanceReport() {
-            const filteredTrx = transactions.filter(t => isWithinPeriod(t.timestamp, currentFinancePeriod));
-            const filteredExp = expenses.filter(e => isWithinPeriod(e.timestamp, currentFinancePeriod));
+            const filteredTrx = transactions.filter(t => isTimestampInPeriod(t.timestamp, currentFinancePeriod));
+            const filteredExp = expenses.filter(e => isTimestampInPeriod(e.timestamp, currentFinancePeriod));
 
             const revenue = filteredTrx.reduce((s, t) => s + Number(t.total || 0), 0);
             const cogs = filteredTrx.reduce((s, t) => s + Number(t.totalCost || 0), 0);
-            const totalExpense = filteredExp.reduce((s, e) => s + Number(e.amount || 0), 0);
-            const netProfit = revenue - cogs - totalExpense;
-            const margin = revenue > 0 ? ((netProfit / revenue) * 100).toFixed(1) : '0.0';
+            const expTotal = filteredExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+            const netProfit = revenue - cogs - expTotal;
+            const margin = revenue > 0 ? Math.round((netProfit / revenue) * 100) : 0;
 
             document.getElementById('fin-revenue').textContent = formatRupiah(revenue);
-            document.getElementById('fin-trx-count').textContent = `${filteredTrx.length} transaksi tercatat`;
+            document.getElementById('fin-trx-count').textContent = `${filteredTrx.length} transaksi`;
             document.getElementById('fin-cogs').textContent = formatRupiah(cogs);
-            document.getElementById('fin-expense').textContent = formatRupiah(totalExpense);
-            document.getElementById('fin-exp-count').textContent = `${filteredExp.length} catatan biaya/rusak`;
+            document.getElementById('fin-expense').textContent = formatRupiah(expTotal);
+            document.getElementById('fin-exp-count').textContent = `${filteredExp.length} catatan biaya`;
+            document.getElementById('fin-net-profit').textContent = formatRupiah(netProfit);
+            document.getElementById('fin-margin').textContent = `Margin: ${margin}%`;
 
             const netCard = document.getElementById('fin-net-card');
             const netLabel = document.getElementById('fin-net-label');
-            const netEl = document.getElementById('fin-net-profit');
-            netEl.textContent = formatRupiah(netProfit);
-            document.getElementById('fin-margin').textContent = `Margin: ${margin}%`;
-
             if (netProfit < 0) {
                 netCard.className = 'bg-gradient-to-br from-rose-600 to-rose-800 text-white p-3.5 sm:p-5 rounded-2xl shadow-md';
                 netLabel.textContent = 'Rugi Bersih';
@@ -2379,29 +2395,27 @@
                 netLabel.textContent = 'Laba Bersih';
             }
 
-            const histList = document.getElementById('history-list');
+            const historyList = document.getElementById('history-list');
             if (filteredTrx.length === 0) {
-                histList.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Belum ada transaksi penjualan pada periode ini.</div>`;
+                historyList.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Belum ada transaksi penjualan pada periode ini.</div>`;
             } else {
-                histList.innerHTML = filteredTrx.map(t => `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-400">
-                                <span class="font-mono font-bold text-slate-700">${t.id}</span>
-                                <span>${t.dateStr}</span>
+                historyList.innerHTML = filteredTrx.map(t => `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="font-mono font-bold text-xs text-agro-700">${t.id}</span>
+                                <span class="block text-[10px] text-slate-400">${t.dateStr}</span>
                             </div>
-                            <div class="font-bold text-sm text-slate-900 mt-1">${t.customer} <span class="text-[11px] font-normal text-slate-500">(${t.method})</span></div>
-                            <div class="text-xs text-slate-500 mt-1 line-clamp-2">${t.items.map(i => `${i.name} (${i.qty})`).join(', ')}</div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${t.method}</span>
+                        </div>
+                        <div class="text-xs text-slate-700">
+                            <span class="font-semibold">${t.customer}</span> • ${t.items.length} jenis produk
                         </div>
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                            <span class="font-display font-extrabold text-agro-700 text-sm">${formatRupiah(t.total)}</span>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick='showReceipt(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-agro-50 text-slate-700 hover:text-agro-700 font-bold text-[11px] transition">
-                                    Struk
-                                </button>
-                                <button onclick="openVoidModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition">
-                                    Void
-                                </button>
+                            <span class="font-display font-extrabold text-sm text-slate-900">${formatRupiah(t.total)}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick='showReceipt(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-agro-50 text-slate-700 hover:text-agro-700 font-bold text-[11px] transition">Struk</button>
+                                <button onclick="openVoidModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition">Void</button>
                             </div>
                         </div>
                     </div>
@@ -2410,67 +2424,59 @@
 
             const expList = document.getElementById('expense-list');
             if (filteredExp.length === 0) {
-                expList.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada catatan pengeluaran atau kerugian pada periode ini.</div>`;
+                expList.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Tidak ada catatan pengeluaran/kerugian.</p>`;
             } else {
                 expList.innerHTML = filteredExp.map(e => `
-                    <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-100 flex items-center justify-between gap-2">
+                    <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-100 flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <span class="text-[10px] font-bold text-rose-600 block">${e.category}</span>
-                            <div class="font-bold text-xs text-slate-900 truncate">${e.title}</div>
-                            <span class="text-[10px] text-slate-400">${e.dateStr}</span>
+                            <div class="font-bold text-xs text-slate-800 truncate">${e.title}</div>
+                            <div class="text-[10px] text-slate-500">${e.category} • ${e.dateStr}</div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <div class="font-bold text-xs text-rose-600">-${formatRupiah(e.amount)}</div>
-                            <button onclick="deleteExpense('${e.id}')" class="text-[10px] text-slate-400 hover:text-rose-600 underline mt-0.5">Hapus</button>
-                        </div>
+                        <span class="font-bold text-xs text-rose-600 shrink-0">-${formatRupiah(e.amount)}</span>
                     </div>
                 `).join('');
             }
         }
 
         function openExpenseModal() {
-            document.getElementById('exp-title').value = '';
-            document.getElementById('exp-amount').value = '';
             document.getElementById('expense-modal').classList.remove('hidden');
         }
 
         function saveExpense(event) {
             event.preventDefault();
+            const title = document.getElementById('exp-title').value.trim();
+            const category = document.getElementById('exp-category').value;
+            const amount = Number(document.getElementById('exp-amount').value || 0);
+            if (!title || amount <= 0) return;
+
             const now = new Date();
             expenses.unshift({
                 id: 'EXP-' + now.getTime(),
                 timestamp: now.getTime(),
                 dateStr: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
-                title: document.getElementById('exp-title').value.trim(),
-                category: document.getElementById('exp-category').value,
-                amount: Number(document.getElementById('exp-amount').value || 0)
+                title,
+                category,
+                amount
             });
             saveState();
             closeModal('expense-modal');
+            event.target.reset();
             renderFinanceReport();
-            showToast('Catatan pengeluaran / kerugian disimpan!');
+            showToast('Catatan pengeluaran/kerugian disimpan!');
         }
 
-        function deleteExpense(expId) {
-            expenses = expenses.filter(e => e.id !== expId);
-            saveState();
-            renderFinanceReport();
-            showToast('Catatan pengeluaran dihapus');
-        }
-
-        // --- 10. VOID TRANSACTION ---
         function openVoidModal(trxId) {
             const trx = transactions.find(t => t.id === trxId);
             if (!trx) return;
-            document.getElementById('void-trx-label').textContent = `${trx.id} • ${trx.customer} (${formatRupiah(trx.total)})`;
-            document.getElementById('btn-confirm-void').onclick = () => confirmVoidTransaction(trxId);
+            document.getElementById('void-trx-label').textContent = `${trx.id} • ${formatRupiah(trx.total)}`;
+            document.getElementById('btn-confirm-void').onclick = () => executeVoidTransaction(trxId);
             document.getElementById('void-modal').classList.remove('hidden');
         }
 
-        function confirmVoidTransaction(trxId) {
+        function executeVoidTransaction(trxId) {
             const idx = transactions.findIndex(t => t.id === trxId);
             if (idx === -1) return;
-            const trx = transactions[idx];
+            const trx = transactions.splice(idx, 1)[0];
 
             trx.items.forEach(item => {
                 const prod = products.find(p => p.id === item.id);
@@ -2479,23 +2485,39 @@
                 }
             });
 
-            transactions.splice(idx, 1);
             saveState();
             closeModal('void-modal');
             renderFinanceReport();
             renderCatalog();
             updateKPIs();
-            showToast(`Transaksi ${trx.id} dibatalkan & stok dipulihkan!`);
+            showToast(`Transaksi ${trx.id} dibatalkan & stok dipulihkan!`, 'warning');
         }
 
-        // --- 11. STORE SETTINGS, STORE PHOTO, CATEGORIES & BACKUP/RESTORE ---
+        // --- 10. STORE SETTINGS, STORE PHOTO & CATEGORIES ---
+        function openSettingsModal() {
+            document.getElementById('set-store-name').value = storeSettings.storeName || '';
+            document.getElementById('set-store-phone').value = storeSettings.phone || '';
+            document.getElementById('set-store-tagline').value = storeSettings.tagline || '';
+            document.getElementById('set-store-address').value = storeSettings.address || '';
+            document.getElementById('set-bank-info').value = storeSettings.bankInfo || '';
+            document.getElementById('set-receipt-footer').value = storeSettings.receiptFooter || '';
+            document.getElementById('set-admin-pin').value = storeSettings.adminPin || '1234';
+            document.getElementById('set-fs-active').checked = Boolean(storeSettings.flashSaleActive);
+            document.getElementById('set-fs-title').value = storeSettings.flashSaleTitle || '';
+            document.getElementById('set-store-photo-data').value = storeSettings.storePhoto || '';
+            document.getElementById('set-store-photo-preview').src = storeSettings.storePhoto || 'https://placehold.co/120x120/27874f/ffffff?text=TOKO';
+
+            renderSettingsCategoryList();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
         function handleStorePhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             compressImageFile(file, 300, (compressedDataUrl) => {
                 document.getElementById('set-store-photo-data').value = compressedDataUrl;
                 document.getElementById('set-store-photo-preview').src = compressedDataUrl;
-                showToast('Foto toko berhasil dipilih!');
+                showToast('Foto profil toko berhasil dipilih!');
             });
         }
 
@@ -2505,73 +2527,65 @@
             document.getElementById('set-store-photo-preview').src = 'https://placehold.co/120x120/27874f/ffffff?text=TOKO';
         }
 
-        function openSettingsModal() {
-            document.getElementById('set-store-name').value = storeSettings.storeName || '';
-            document.getElementById('set-store-phone').value = storeSettings.phone || '';
-            document.getElementById('set-store-tagline').value = storeSettings.tagline || '';
-            document.getElementById('set-store-address').value = storeSettings.address || '';
-            document.getElementById('set-bank-info').value = storeSettings.bankInfo || '';
-            document.getElementById('set-receipt-footer').value = storeSettings.receiptFooter || '';
-            document.getElementById('set-admin-pin').value = storeSettings.adminPin || '1234';
-            document.getElementById('set-store-photo-data').value = storeSettings.storePhoto || '';
-            document.getElementById('set-store-photo-preview').src = storeSettings.storePhoto || 'https://placehold.co/120x120/27874f/ffffff?text=TOKO';
-
-            document.getElementById('set-fs-active').checked = Boolean(storeSettings.flashSaleActive);
-            document.getElementById('set-fs-title').value = storeSettings.flashSaleTitle || '';
-            document.getElementById('set-fs-hours').value = 3;
-
-            renderSettingsCategoryList();
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
         function renderSettingsCategoryList() {
             const container = document.getElementById('settings-category-list');
-            container.innerHTML = storeSettings.categories.map((cat, index) => `
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold border border-slate-200">
+            container.innerHTML = storeSettings.categories.map(cat => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
                     <span>${cat}</span>
-                    ${storeSettings.categories.length > 1 ? `<button type="button" onclick="removeCategory(${index})" class="text-slate-400 hover:text-rose-600"><i class="ph-bold ph-x"></i></button>` : ''}
+                    ${storeSettings.categories.length > 1 ? `<button type="button" onclick="removeCategory('${cat.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600"><i class="ph-bold ph-x"></i></button>` : ''}
                 </span>
             `).join('');
         }
 
         function addNewCategory() {
             const input = document.getElementById('new-category-name');
-            const val = input.value.trim();
-            if (!val) return;
-            if (!storeSettings.categories.includes(val)) {
-                storeSettings.categories.push(val);
-                saveState();
-                renderSettingsCategoryList();
-                renderCategoryFilters();
-                showToast(`Kategori "${val}" ditambahkan`);
+            const name = input.value.trim();
+            if (!name) return;
+            if (storeSettings.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+                showToast('Kategori tersebut sudah ada!', 'warning');
+                return;
             }
+            storeSettings.categories.push(name);
             input.value = '';
+            renderSettingsCategoryList();
+            saveState();
+            renderCategoryFilters();
+            showToast(`Kategori "${name}" ditambahkan!`);
         }
 
-        function removeCategory(index) {
-            storeSettings.categories.splice(index, 1);
-            saveState();
+        function removeCategory(catName) {
+            if (storeSettings.categories.length <= 1) return;
+            storeSettings.categories = storeSettings.categories.filter(c => c !== catName);
+            if (activeCategory === catName) activeCategory = 'Semua';
             renderSettingsCategoryList();
+            saveState();
             renderCategoryFilters();
+            renderCatalog();
         }
 
         function saveStoreSettings(event) {
             event.preventDefault();
+            const fsActive = document.getElementById('set-fs-active').checked;
+            if (fsActive && !isProActive()) {
+                showToast('Fitur Flash Sale khusus Lisensi Pro!', 'warning');
+                openLicenseModal();
+                return;
+            }
+
+            const hrs = Math.max(1, Number(document.getElementById('set-fs-hours').value || 3));
             storeSettings.storeName = document.getElementById('set-store-name').value.trim();
             storeSettings.phone = document.getElementById('set-store-phone').value.trim();
             storeSettings.tagline = document.getElementById('set-store-tagline').value.trim();
             storeSettings.address = document.getElementById('set-store-address').value.trim();
             storeSettings.bankInfo = document.getElementById('set-bank-info').value.trim();
             storeSettings.receiptFooter = document.getElementById('set-receipt-footer').value.trim();
-            storeSettings.storePhoto = document.getElementById('set-store-photo-data').value.trim();
-
-            const pinVal = document.getElementById('set-admin-pin').value.trim();
-            if (pinVal) storeSettings.adminPin = pinVal;
-
-            storeSettings.flashSaleActive = document.getElementById('set-fs-active').checked;
+            storeSettings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
+            storeSettings.storePhoto = document.getElementById('set-store-photo-data').value;
+            storeSettings.flashSaleActive = fsActive;
             storeSettings.flashSaleTitle = document.getElementById('set-fs-title').value.trim();
-            const hours = Number(document.getElementById('set-fs-hours').value || 3);
-            storeSettings.flashSaleEndTime = Date.now() + hours * 3600 * 1000;
+            if (fsActive) {
+                storeSettings.flashSaleEndTime = Date.now() + hrs * 3600 * 1000;
+            }
 
             saveState();
             applyStoreSettingsToUI();
@@ -2579,11 +2593,14 @@
             renderCategoryFilters();
             closeModal('settings-modal');
             showToast('Pengaturan toko & foto berhasil disimpan!');
+            if (localStorage.getItem('agro_catalog_published') === 'true') {
+                publishOnlineCatalog(true);
+            }
         }
 
+        // --- 11. BACKUP & RESTORE JSON ---
         function exportBackupData() {
             const payload = {
-                version: '1.2',
                 exportedAt: new Date().toISOString(),
                 storeSettings,
                 products,
@@ -2606,11 +2623,11 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.storeSettings) storeSettings = data.storeSettings;
-                    if (Array.isArray(data.products)) products = data.products;
-                    if (Array.isArray(data.transactions)) transactions = data.transactions;
-                    if (Array.isArray(data.expenses)) expenses = data.expenses;
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.storeSettings) storeSettings = { ...DEFAULT_SETTINGS, ...parsed.storeSettings };
+                    if (Array.isArray(parsed.products)) products = parsed.products;
+                    if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
+                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
                     saveState();
                     applyStoreSettingsToUI();
                     renderCategoryFilters();
@@ -2625,22 +2642,50 @@
             reader.readAsText(file);
         }
 
-        // --- 12. CUSTOMER MODE LOCK (PERSISTENT) ---
+        // --- 12. CUSTOMER MODE LOCK (PIN PROTECTED) ---
         function applyCustomerModeLockState() {
-            switchTab('pos');
-            document.getElementById('main-nav-tabs').classList.add('hidden');
-            document.getElementById('mobile-nav-tabs').classList.add('hidden');
-            document.getElementById('btn-open-settings').classList.add('hidden');
-            document.getElementById('btn-share-catalog').classList.add('hidden');
-            document.getElementById('btn-open-license').classList.add('hidden');
-            document.getElementById('btn-checkout').classList.add('hidden');
-            document.getElementById('btn-wa-order').classList.replace('col-span-2', 'col-span-5');
-            document.querySelectorAll('.btn-admin-only').forEach(el => el.classList.add('hidden'));
-
-            const btn = document.getElementById('btn-customer-mode');
-            btn.className = 'p-2 rounded-xl bg-rose-600 text-white shadow-sm transition flex items-center gap-1';
-            document.getElementById('icon-customer-mode').className = 'ph-fill ph-lock-key text-base sm:text-lg';
-            document.getElementById('label-customer-mode').textContent = 'Terkunci';
+            const icon = document.getElementById('icon-customer-mode');
+            const label = document.getElementById('label-customer-mode');
+            if (isCustomerMode) {
+                switchTab('pos');
+                document.getElementById('main-nav-tabs').classList.add('hidden');
+                document.getElementById('mobile-nav-tabs').classList.add('hidden');
+                document.getElementById('btn-open-settings').classList.add('hidden');
+                document.getElementById('btn-open-license').classList.add('hidden');
+                document.getElementById('btn-share-catalog').classList.add('hidden');
+                document.getElementById('btn-checkout').classList.add('hidden');
+                document.getElementById('cart-discount-box').classList.add('hidden');
+                document.getElementById('summary-discount-row').classList.add('hidden');
+                document.getElementById('cart-controls-grid').classList.replace('grid-cols-2', 'grid-cols-1');
+                document.getElementById('btn-wa-order').classList.replace('col-span-2', 'col-span-5');
+                document.getElementById('btn-wa-order-label').textContent = 'Lanjut Pesan via WhatsApp';
+                document.getElementById('cart-drawer-title').textContent = 'Keranjang Belanja';
+                document.getElementById('customer-name').placeholder = 'Nama Anda *';
+                document.getElementById('customer-wa-icon').className = 'ph ph-map-pin absolute left-2.5 top-1/2 -translate-y-1/2 text-agro-600 text-sm';
+                document.getElementById('customer-wa').placeholder = 'Alamat / Catatan Kirim';
+                icon.className = 'ph-bold ph-lock-key text-base sm:text-lg text-rose-600';
+                label.textContent = 'Terkunci';
+                renderCategoryFilters();
+            } else {
+                document.getElementById('main-nav-tabs').classList.remove('hidden');
+                document.getElementById('mobile-nav-tabs').classList.remove('hidden');
+                document.getElementById('btn-open-settings').classList.remove('hidden');
+                document.getElementById('btn-open-license').classList.remove('hidden');
+                document.getElementById('btn-share-catalog').classList.remove('hidden');
+                document.getElementById('btn-checkout').classList.remove('hidden');
+                document.getElementById('cart-discount-box').classList.remove('hidden');
+                document.getElementById('summary-discount-row').classList.remove('hidden');
+                document.getElementById('cart-controls-grid').classList.replace('grid-cols-1', 'grid-cols-2');
+                document.getElementById('btn-wa-order').classList.replace('col-span-5', 'col-span-2');
+                document.getElementById('btn-wa-order-label').textContent = 'Order WA';
+                document.getElementById('cart-drawer-title').textContent = 'Keranjang Kasir';
+                document.getElementById('customer-name').placeholder = 'Nama Pelanggan';
+                document.getElementById('customer-wa-icon').className = 'ph ph-whatsapp-logo absolute left-2.5 top-1/2 -translate-y-1/2 text-emerald-600 text-sm';
+                document.getElementById('customer-wa').placeholder = 'No. WA (0812...)';
+                icon.className = 'ph-bold ph-lock-key-open text-base sm:text-lg';
+                label.textContent = 'Mode Pembeli';
+                renderCategoryFilters();
+            }
         }
 
         function toggleCustomerMode() {
@@ -2648,7 +2693,7 @@
                 isCustomerMode = true;
                 localStorage.setItem('agro_customer_locked', 'true');
                 applyCustomerModeLockState();
-                showToast('Mode Pembeli di HP aktif! Menu admin & kasir dikunci.');
+                showToast('Mode Pembeli aktif! Menu kasir & admin dikunci.');
             } else {
                 document.getElementById('pin-verify-input').value = '';
                 document.getElementById('pin-modal').classList.remove('hidden');
@@ -2656,41 +2701,100 @@
         }
 
         function verifyAdminPin() {
-            const entered = document.getElementById('pin-verify-input').value;
+            const entered = document.getElementById('pin-verify-input').value.trim();
             const validPin = storeSettings.adminPin || '1234';
             if (entered === validPin) {
                 isCustomerMode = false;
-                localStorage.removeItem('agro_customer_locked');
-                document.getElementById('main-nav-tabs').classList.remove('hidden');
-                document.getElementById('mobile-nav-tabs').classList.remove('hidden');
-                document.getElementById('btn-open-settings').classList.remove('hidden');
-                document.getElementById('btn-share-catalog').classList.remove('hidden');
-                document.getElementById('btn-open-license').classList.remove('hidden');
-                document.getElementById('btn-checkout').classList.remove('hidden');
-                document.getElementById('btn-wa-order').classList.replace('col-span-5', 'col-span-2');
-                document.querySelectorAll('.btn-admin-only').forEach(el => el.classList.remove('hidden'));
-
-                const btn = document.getElementById('btn-customer-mode');
-                btn.className = 'p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition flex items-center gap-1';
-                document.getElementById('icon-customer-mode').className = 'ph-bold ph-lock-key-open text-base sm:text-lg';
-                document.getElementById('label-customer-mode').textContent = 'Mode Pembeli';
+                localStorage.setItem('agro_customer_locked', 'false');
                 closeModal('pin-modal');
-                showToast('Akses Admin & Kasir dibuka kembali!');
+                applyCustomerModeLockState();
+                showToast('Kunci dibuka! Selamat datang kembali Admin.');
             } else {
-                showToast('PIN Admin salah!', 'error');
+                showToast('PIN salah! Coba lagi.', 'error');
             }
         }
 
         // --- 13. SHAREABLE CUSTOMER CATALOG LINK ---
         function getPublicCatalogUrl() {
             const url = new URL(window.location.href);
+            url.search = '';
             url.searchParams.set('view', 'katalog');
+            url.searchParams.set('toko', DEVICE_ID);
             if (storeSettings.storeName) url.searchParams.set('sn', storeSettings.storeName);
             if (storeSettings.address) url.searchParams.set('sa', storeSettings.address);
             if (storeSettings.phone) url.searchParams.set('sp', storeSettings.phone);
-            if (storeSettings.tagline) url.searchParams.set('st', storeSettings.tagline);
-            if (storeSettings.bankInfo) url.searchParams.set('sb', storeSettings.bankInfo);
             return url.toString();
+        }
+
+        async function publishOnlineCatalog(silent = false) {
+            if (!LICENSE_SERVER_URL) {
+                if (!silent) showToast('URL Server belum dipasang di index.html!', 'warning');
+                return;
+            }
+            const btn = document.getElementById('btn-publish-catalog');
+            const badge = document.getElementById('publish-status-badge');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn && !silent) {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Mengunggah Katalog & Foto...</span>';
+            }
+
+            try {
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'publishCatalog',
+                        deviceId: DEVICE_ID,
+                        storeSettings: storeSettings,
+                        products: products
+                    })
+                });
+                const resData = await resp.json();
+                if (resData.success) {
+                    localStorage.setItem('agro_catalog_published', 'true');
+                    if (badge) {
+                        badge.textContent = 'Sudah Online ✓';
+                        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                    }
+                    document.getElementById('share-catalog-url').value = getPublicCatalogUrl();
+                    if (!silent) showToast(resData.message || 'Katalog & foto berhasil online!');
+                } else {
+                    if (!silent) showToast(resData.message || 'Gagal mempublikasikan katalog.', 'error');
+                }
+            } catch (err) {
+                if (!silent) showToast('Gagal terhubung ke server. Cek koneksi internet.', 'error');
+            } finally {
+                if (btn && !silent) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function loadRemotePublicCatalog(tokoId) {
+            if (!tokoId || !LICENSE_SERVER_URL) return;
+            try {
+                const fetchUrl = `${LICENSE_SERVER_URL}?action=getCatalog&toko=${encodeURIComponent(tokoId)}`;
+                const resp = await fetch(fetchUrl);
+                const data = await resp.json();
+                if (data && data.success) {
+                    if (data.storeSettings) {
+                        storeSettings = { ...storeSettings, ...data.storeSettings };
+                    }
+                    if (Array.isArray(data.products) && data.products.length > 0) {
+                        products = data.products;
+                    }
+                    applyStoreSettingsToUI();
+                    renderCategoryFilters();
+                    renderCatalog();
+                    activatePublicCatalogView();
+                } else {
+                    showToast(data.message || 'Katalog toko belum dipublikasikan.', 'warning');
+                }
+            } catch (err) {
+                showToast('Gagal memuat katalog online toko.', 'error');
+            }
         }
 
         function openShareCatalogModal() {
@@ -2699,6 +2803,12 @@
             document.getElementById('share-store-bank-display').textContent = storeSettings.bankInfo || 'Belum diatur';
             document.getElementById('share-store-wa-display').textContent = storeSettings.phone || 'Belum diatur';
             document.getElementById('share-catalog-url').value = getPublicCatalogUrl();
+
+            const badge = document.getElementById('publish-status-badge');
+            if (localStorage.getItem('agro_catalog_published') === 'true') {
+                badge.textContent = 'Sudah Online ✓';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+            }
 
             const warnBox = document.getElementById('share-default-phone-warning');
             if (!storeSettings.phone || storeSettings.phone === '081234567890') {
@@ -2786,6 +2896,10 @@
             updateKPIs();
             if (isPublicCatalogLink) {
                 activatePublicCatalogView();
+                const tokoId = urlParams.get('toko');
+                if (tokoId) {
+                    loadRemotePublicCatalog(tokoId);
+                }
             } else if (isCustomerMode) {
                 applyCustomerModeLockState();
             }
