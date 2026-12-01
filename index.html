@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#27874f">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ARGO POS">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <link rel="manifest" href="./manifest.json">
-    <title>AgroMaster POS - Katalog Bibit & Perlengkapan Pertanian</title>
+    <title>ARGO POS - Katalog Bibit & Perlengkapan Pertanian</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -56,17 +59,54 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- PRO SECURITY PASSWORD LOCK SCREEN -->
+    <div id="app-lock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden p-6 space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto text-3xl shadow-inner">
+                    <i class="ph-fill ph-shield-check"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-lg text-slate-900" id="lock-store-title">Aplikasi Terkunci (Pro)</h3>
+                <p class="text-xs text-slate-500">Masukkan sandi keamanan untuk mengakses kasir & data toko.</p>
+            </div>
+
+            <div id="lock-login-box" class="space-y-3">
+                <input type="password" id="lock-password-input" placeholder="Masukkan Sandi..." class="w-full px-4 py-3 text-center font-bold bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="button" onclick="verifyProAppPassword()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition">
+                    Buka Aplikasi
+                </button>
+                <div class="text-center pt-1">
+                    <button type="button" onclick="toggleForgotPasswordBox(true)" class="text-xs font-bold text-indigo-600 hover:underline">
+                        Lupa Sandi? Pulihkan dengan Kata Pilihan
+                    </button>
+                </div>
+            </div>
+
+            <div id="lock-recovery-box" class="hidden space-y-3 pt-2 border-t border-slate-100">
+                <p class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
+                    Masukkan <strong>Kata Pilihan Mudah Diingat</strong> yang Anda simpan di Pengaturan untuk membuat sandi baru.
+                </p>
+                <input type="text" id="lock-recovery-word-input" placeholder="Kata Pilihan Anda..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <input type="password" id="lock-new-password-input" placeholder="Buat Sandi Baru..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="flex gap-2">
+                    <button type="button" onclick="toggleForgotPasswordBox(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Batal</button>
+                    <button type="button" onclick="recoverProAppPassword()" class="flex-1 py-2.5 rounded-xl bg-agro-600 text-white font-bold text-xs shadow-sm">Simpan Sandi Baru</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Navigation Bar (Smartphone Optimized) -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-full mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-            <!-- Brand Logo / Store Photo (Dynamic from Settings) -->
+            <!-- Brand Logo / Store Photo -->
             <div class="flex items-center gap-2 min-w-0 flex-1">
                 <div id="header-store-logo-box" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-agro-500 to-agro-700 text-white flex items-center justify-center shadow-md shadow-agro-500/20 shrink-0 overflow-hidden border border-slate-200">
                     <i class="ph-fill ph-plant text-xl sm:text-2xl"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1">
-                        <h1 id="header-store-name" class="font-display font-bold text-sm sm:text-xl text-slate-900 leading-tight truncate">AgroMaster</h1>
+                        <h1 id="header-store-name" class="font-display font-bold text-sm sm:text-xl text-slate-900 leading-tight truncate">ARGO POS</h1>
                         <span id="license-header-badge" onclick="openLicenseModal()" class="cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shrink-0" title="Klik untuk kelola lisensi">FREE</span>
                     </div>
                     <p id="header-store-tagline" class="text-[10px] sm:text-[11px] text-slate-500 truncate">Pusat Bibit Unggul & Sarana Tani</p>
@@ -120,7 +160,7 @@
             </div>
         </div>
 
-        <!-- Smartphone Sub-Navigation Bar (Thumb-Friendly) -->
+        <!-- Smartphone Sub-Navigation Bar -->
         <nav id="mobile-nav-tabs" class="md:hidden grid grid-cols-3 bg-slate-100/90 border-t border-slate-200 px-2 py-1 gap-1">
             <button onclick="switchTab('pos')" id="mob-tab-pos" class="mob-tab-btn active flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold bg-white text-agro-700 shadow-sm transition">
                 <i class="ph-bold ph-storefront text-sm"></i>
@@ -149,7 +189,7 @@
             <!-- Left Side: Product Catalog -->
             <section class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
                 
-                <!-- Public Store Profile Header (Shown on Customer Catalog Link ?view=katalog) -->
+                <!-- Public Store Profile Header -->
                 <div id="public-store-profile-banner" class="hidden bg-gradient-to-r from-agro-800 via-agro-700 to-emerald-700 text-white px-4 py-3.5 sm:px-6 border-b border-agro-900/20">
                     <div class="flex items-center gap-3">
                         <div id="public-store-photo-box" class="w-14 h-14 rounded-2xl bg-white/15 border-2 border-white/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
@@ -169,7 +209,7 @@
                     </div>
                 </div>
 
-                <!-- Flash Sale Banner (Live Countdown) -->
+                <!-- Flash Sale Banner -->
                 <div id="flash-sale-banner" class="hidden bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 text-white px-3.5 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 shadow-inner">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="px-2 py-0.5 rounded-md bg-white text-rose-600 font-display font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1 shadow-sm animate-pulse shrink-0">
@@ -205,17 +245,17 @@
                         </select>
                     </div>
 
-                    <!-- Easy Dynamic Category Pills -->
+                    <!-- Dynamic Category Pills -->
                     <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" id="category-filters"></div>
                 </div>
 
-                <!-- Product Grid (Marketplace Style: 2 Columns on Mobile Smartphone) -->
+                <!-- Product Grid -->
                 <div class="flex-1 p-3 sm:p-6">
                     <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4"></div>
                 </div>
             </section>
 
-            <!-- Floating Smartphone Cart Summary Bar (Bottom) -->
+            <!-- Floating Smartphone Cart Summary Bar -->
             <div id="mobile-floating-cart-bar" onclick="toggleMobileCart()" class="lg:hidden fixed bottom-3 left-3 right-3 z-30 bg-agro-700 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center relative">
@@ -232,10 +272,9 @@
                 </span>
             </div>
 
-            <!-- Right Side: Cashier Cart (Full 100dvh Drawer on Smartphone) -->
+            <!-- Right Side: Cashier Cart -->
             <aside id="cart-drawer" class="fixed inset-0 z-40 lg:static lg:z-auto lg:w-[400px] xl:w-[440px] bg-white border-l border-slate-200 flex flex-col h-[100dvh] lg:h-[calc(100vh-4rem)] transform translate-x-full lg:translate-x-0 transition-transform duration-300 shadow-2xl lg:shadow-none">
                 
-                <!-- Cart Header -->
                 <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50 shrink-0">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-lg bg-agro-100 text-agro-700 flex items-center justify-center">
@@ -256,7 +295,6 @@
                     </div>
                 </div>
 
-                <!-- Customer Name & WhatsApp / Address Input -->
                 <div id="cart-customer-inputs" class="px-4 py-2.5 bg-white border-b border-slate-100 grid grid-cols-2 gap-2 shrink-0">
                     <div class="relative">
                         <i class="ph ph-user absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -268,10 +306,8 @@
                     </div>
                 </div>
 
-                <!-- Cart Items List -->
                 <div id="cart-items-container" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
 
-                <!-- Checkout Summary & Action -->
                 <div class="p-3.5 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-2.5 shrink-0">
                     <div class="grid grid-cols-2 gap-2" id="cart-controls-grid">
                         <div id="cart-discount-box">
@@ -288,7 +324,6 @@
                         </div>
                     </div>
 
-                    <!-- Auto Bank/QRIS Box in Public Customer Cart -->
                     <div id="public-cart-bank-box" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900">
                         <span class="font-bold block text-blue-800">Rekening / QRIS Tujuan Toko:</span>
                         <span id="public-cart-bank-text" class="font-mono font-bold text-xs text-blue-950">-</span>
@@ -328,15 +363,14 @@
         <!-- ========================================== -->
         <div id="view-inventory" class="hidden flex-1 max-w-7xl w-full mx-auto p-3.5 sm:p-6 space-y-5">
             
-            <!-- Free Plan Quota Notice Banner -->
             <div id="free-quota-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                         <i class="ph-bold ph-crown text-lg"></i>
                     </div>
                     <div>
-                        <h4 class="font-display font-bold text-xs text-amber-900">Paket Gratis — Kuota Katalog <span id="free-quota-count">0/20</span> Produk</h4>
-                        <p class="text-[11px] text-amber-800">Upgrade ke <strong>Lisensi Pro (1 Lisensi 2 Device)</strong> untuk produk tanpa batas & fitur lengkap.</p>
+                        <h4 class="font-display font-bold text-xs text-amber-900" id="free-quota-title">Paket Gratis (Masa Coba 30 Hari) — Kuota Katalog <span id="free-quota-count">0/30</span> Produk</h4>
+                        <p class="text-[11px] text-amber-800" id="free-quota-desc">Upgrade ke <strong>Lisensi Pro (1 Lisensi 2 Device)</strong> untuk katalog online aktif selamanya & produk tanpa batas.</p>
                     </div>
                 </div>
                 <button onclick="openLicenseModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs whitespace-nowrap shadow-sm transition">
@@ -344,7 +378,6 @@
                 </button>
             </div>
 
-            <!-- Top KPI Cards (2 Columns on Smartphone) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                 <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-agro-100 text-agro-600 flex items-center justify-center text-xl shrink-0">
@@ -384,7 +417,6 @@
                 </div>
             </div>
 
-            <!-- Action Header & Table -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -424,7 +456,6 @@
         <!-- ========================================== -->
         <div id="view-finance" class="hidden flex-1 max-w-7xl w-full mx-auto p-3.5 sm:p-6 space-y-5">
             
-            <!-- Period Filter & Expense Button -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                     <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Laporan Laba & Rugi Usaha</h2>
@@ -444,7 +475,6 @@
                 </div>
             </div>
 
-            <!-- Profit & Loss 4 KPI Cards (2 Columns on Smartphone) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                 <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
                     <span class="text-[11px] font-semibold text-slate-500 block mb-1">Omzet Kotor</span>
@@ -471,7 +501,27 @@
                 </div>
             </div>
 
-            <!-- Two Columns: Transaction History & Expense Log -->
+            <!-- Profit & Loss Visual Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                            <i class="ph-bold ph-chart-bar text-agro-600"></i> Grafik Keuangan & Tren Laba Rugi
+                        </h3>
+                        <p class="text-[11px] text-slate-500" id="fin-chart-subtitle">Perbandingan Omzet, Modal (HPP), Biaya & Laba Bersih</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                        <span class="flex items-center gap-1 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block"></span> Omzet</span>
+                        <span class="flex items-center gap-1 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-slate-400 inline-block"></span> Modal</span>
+                        <span class="flex items-center gap-1 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Biaya/Rugi</span>
+                        <span class="flex items-center gap-1 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-agro-600 inline-block"></span> Laba Bersih</span>
+                    </div>
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <div id="fin-chart-container" class="min-w-[300px] h-52 sm:h-60 flex items-end gap-2 sm:gap-4 pt-6 pb-2 px-2 border-b border-slate-200"></div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div class="lg:col-span-2 space-y-3">
                     <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
@@ -516,140 +566,124 @@
 
                 <div id="cash-payment-section" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Uang Diterima (Rp)</label>
-                        <input type="number" id="cash-received-input" oninput="calculateChange()" class="w-full px-3.5 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:border-agro-500">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Uang Tunai Diterima (Rp)</label>
+                        <input type="number" id="cash-received-input" oninput="calculateChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-agro-500">
                     </div>
                     <div class="flex flex-wrap gap-1.5" id="quick-cash-buttons"></div>
-                    <div class="flex justify-between items-center p-3 rounded-xl bg-amber-50 border border-amber-200/80">
-                        <span class="text-xs font-bold text-amber-900">Kembalian:</span>
-                        <span class="text-base font-display font-extrabold text-amber-700" id="modal-change-amount">Rp 0</span>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-800">Kembalian:</span>
+                        <span id="modal-change-amount" class="font-display font-extrabold text-base text-emerald-700">Rp 0</span>
                     </div>
                 </div>
 
-                <button onclick="finalizeTransaction()" id="btn-confirm-pay" class="w-full py-3.5 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-bold text-sm shadow-lg shadow-agro-600/30 flex items-center justify-center gap-2 transition">
-                    <i class="ph-bold ph-check-circle text-lg"></i>
-                    <span>Selesaikan & Cetak Struk</span>
-                </button>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('checkout-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Batal</button>
+                    <button type="button" onclick="finalizeTransaction()" class="flex-[2] py-2.5 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-bold text-xs sm:text-sm shadow-md transition">
+                        Selesaikan Pembayaran
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 2: DIGITAL RECEIPT (STRUK)           -->
+    <!-- MODAL 2: DIGITAL RECEIPT                   -->
     <!-- ========================================== -->
     <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
             <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
-                <span class="font-bold text-sm flex items-center gap-2"><i class="ph-fill ph-receipt text-agro-400"></i> Struk Transaksi</span>
+                <h3 class="font-display font-bold text-sm flex items-center gap-2"><i class="ph-bold ph-receipt text-agro-400"></i> Nota Pembayaran Lunas</h3>
                 <button onclick="closeModal('receipt-modal')" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
-            
-            <div id="receipt-printable" class="p-5 overflow-y-auto font-mono text-xs text-slate-800 space-y-3.5 bg-white">
-                <div id="rec-store-header" class="text-center border-b border-dashed border-slate-300 pb-3">
-                    <h4 class="font-bold text-base uppercase tracking-wider text-slate-900" id="rec-store-name">AGROMASTER NURSERY</h4>
-                    <p class="text-[11px] text-slate-600" id="rec-store-tagline">Pusat Bibit Unggul & Sarana Tani</p>
-                    <p class="text-[10px] text-slate-500" id="rec-store-address"></p>
-                    <p class="text-[10px] text-slate-500" id="rec-store-phone"></p>
-                    <p class="text-[10px] text-slate-400 mt-1" id="rec-date">-</p>
-                    <p class="text-[11px] font-bold mt-1" id="rec-id">TRX-000001</p>
+            <div id="receipt-printable" class="p-5 overflow-y-auto font-mono text-xs text-slate-800 space-y-3 bg-white">
+                <div class="text-center border-b border-dashed border-slate-300 pb-3 space-y-0.5">
+                    <div class="font-bold text-sm text-slate-900" id="rec-store-name">AgroMaster POS</div>
+                    <div class="text-[10px] text-slate-500" id="rec-store-tagline">Pusat Bibit Unggul & Sarana Tani</div>
+                    <div class="text-[10px] text-slate-500" id="rec-store-address">Jl. Raya Pertanian No. 12</div>
+                    <div class="text-[10px] text-slate-500" id="rec-store-phone">Telp/WA: 081234567890</div>
                 </div>
-
-                <div class="text-[11px] border-b border-dashed border-slate-300 pb-2">
-                    <div class="flex justify-between"><span>Pelanggan:</span><span id="rec-customer" class="font-bold">Umum</span></div>
-                    <div class="flex justify-between"><span>Kasir:</span><span>Admin Toko</span></div>
+                <div class="space-y-0.5 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
+                    <div class="flex justify-between"><span>No. Struk:</span><span class="font-bold" id="rec-id">TRX-000001</span></div>
+                    <div class="flex justify-between"><span>Tanggal:</span><span id="rec-date">-</span></div>
+                    <div class="flex justify-between"><span>Pelanggan:</span><span class="font-bold" id="rec-customer">Umum</span></div>
                 </div>
-
-                <div id="rec-items" class="space-y-2 border-b border-dashed border-slate-300 pb-3"></div>
-
+                <div id="rec-items" class="space-y-2 border-b border-dashed border-slate-300 pb-2.5 text-[11px]"></div>
                 <div class="space-y-1 text-[11px]">
-                    <div class="flex justify-between"><span>Subtotal</span><span id="rec-subtotal">Rp 0</span></div>
-                    <div class="flex justify-between"><span>Diskon</span><span id="rec-discount">- Rp 0</span></div>
-                    <div class="flex justify-between font-bold text-sm pt-1 border-t border-slate-200"><span>TOTAL</span><span id="rec-total">Rp 0</span></div>
-                    <div class="flex justify-between pt-1"><span>Metode</span><span id="rec-method">Tunai</span></div>
-                    <div class="flex justify-between"><span>Bayar</span><span id="rec-paid">Rp 0</span></div>
-                    <div class="flex justify-between font-bold"><span>Kembali</span><span id="rec-change">Rp 0</span></div>
+                    <div class="flex justify-between"><span>Subtotal:</span><span id="rec-subtotal">Rp 0</span></div>
+                    <div class="flex justify-between text-rose-600"><span>Diskon:</span><span id="rec-discount">- Rp 0</span></div>
+                    <div class="flex justify-between font-bold text-sm text-slate-900 pt-1 border-t border-slate-200"><span>TOTAL:</span><span id="rec-total">Rp 0</span></div>
+                    <div class="flex justify-between pt-1"><span>Bayar (<span id="rec-method">Tunai</span>):</span><span id="rec-paid">Rp 0</span></div>
+                    <div class="flex justify-between"><span>Kembali:</span><span id="rec-change">Rp 0</span></div>
                 </div>
-
-                <div id="rec-store-footer" class="text-center pt-3 border-t border-dashed border-slate-300 text-[10px] text-slate-500">
-                    <p id="rec-footer-text">Terima kasih telah menanam bersama kami!</p>
-                    <p>Bibit sehat, panen melimpah.</p>
+                <div class="text-center text-[10px] text-slate-500 pt-2 border-t border-dashed border-slate-300" id="rec-footer-text">
+                    Terima kasih telah menanam bersama kami!
                 </div>
             </div>
-
-            <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-col gap-2">
-                <button onclick="sendReceiptToWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
-                    <i class="ph-fill ph-whatsapp-logo text-base"></i> Kirim Struk via WhatsApp
+            <div class="p-3.5 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
+                <button onclick="printReceipt()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-printer"></i> Cetak Struk
                 </button>
-                <div class="flex gap-2">
-                    <button onclick="printReceipt()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
-                        <i class="ph-bold ph-printer text-base"></i> Cetak
-                    </button>
-                    <button onclick="closeModal('receipt-modal')" class="flex-1 py-2.5 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-semibold text-xs transition">
-                        Selesai
-                    </button>
-                </div>
+                <button onclick="sendReceiptToWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-whatsapp-logo text-base"></i> Kirim Nota WA
+                </button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 3: PRODUCT DETAIL (MARKETPLACE VIEW) -->
+    <!-- MODAL 3: PRODUCT DETAIL                    -->
     <!-- ========================================== -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
-            <div class="relative h-56 sm:h-64 bg-slate-100">
-                <img id="det-img" src="" alt="Foto Produk" class="w-full h-full object-cover">
-                <button onclick="closeModal('detail-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/60 text-white hover:bg-slate-900 flex items-center justify-center backdrop-blur-sm transition">
-                    <i class="ph-bold ph-x text-lg"></i>
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
+            <div class="relative aspect-video bg-slate-100">
+                <img id="det-img" src="" alt="Produk" class="w-full h-full object-cover">
+                <button onclick="closeModal('detail-modal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/70 text-white flex items-center justify-center hover:bg-slate-900">
+                    <i class="ph-bold ph-x"></i>
                 </button>
-                <span id="det-cat" class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-agro-600 text-white shadow">Kategori</span>
+                <span id="det-cat" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-agro-700 text-white text-xs font-bold shadow">Kategori</span>
             </div>
-            <div class="p-5 overflow-y-auto space-y-4">
-                <div>
-                    <div class="flex items-center justify-between text-xs text-slate-400 font-mono mb-1">
-                        <span id="det-sku">SKU-000</span>
-                        <span id="det-stock" class="font-sans font-bold text-agro-700">Stok: 0</span>
-                    </div>
-                    <h3 id="det-name" class="font-display font-bold text-lg sm:text-xl text-slate-900 leading-snug">Nama Produk</h3>
-                    <div id="det-price" class="font-display font-extrabold text-xl sm:text-2xl text-agro-700 mt-1">Rp 0</div>
+            <div class="p-5 space-y-3 overflow-y-auto">
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                    <span class="font-mono" id="det-sku">SKU-001</span>
+                    <span class="font-bold text-agro-700" id="det-stock">Stok: 0</span>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                    <span class="text-xs font-bold text-slate-700 block">Deskripsi & Spesifikasi:</span>
-                    <p id="det-desc" class="text-xs text-slate-600 leading-relaxed">Deskripsi lengkap produk...</p>
-                </div>
-                <div class="flex gap-2 pt-1">
-                    <button id="det-wa-btn" class="flex-1 py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                        <i class="ph-fill ph-whatsapp-logo text-lg text-emerald-600"></i>
-                        <span>Tanya WA</span>
-                    </button>
-                    <button id="det-add-btn" class="flex-1 py-3 px-3 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition">
-                        <i class="ph-bold ph-shopping-cart-simple text-lg"></i>
-                        <span>+ Keranjang</span>
-                    </button>
-                </div>
+                <h3 class="font-display font-extrabold text-lg text-slate-900 leading-snug" id="det-name">Nama Produk</h3>
+                <div class="font-display font-extrabold text-xl text-agro-700" id="det-price">Rp 0</div>
+                <p class="text-xs text-slate-600 leading-relaxed" id="det-desc">Deskripsi produk...</p>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
+                <button id="det-wa-btn" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i class="ph-fill ph-whatsapp-logo text-base"></i> Tanya via WA
+                </button>
+                <button id="det-add-btn" class="py-2.5 px-3 rounded-xl bg-agro-600 hover:bg-agro-700 disabled:bg-slate-300 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i class="ph-bold ph-shopping-cart"></i> + Keranjang
+                </button>
             </div>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 4: ADD / EDIT PRODUCT (INVENTARIS)   -->
+    <!-- MODAL 4: ADD / EDIT PRODUCT                -->
     <!-- ========================================== -->
     <div id="product-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-            <div class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center">
-                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900" id="product-modal-title">Tambah Produk Baru</h3>
-                <button onclick="closeModal('product-modal')" class="text-slate-400 hover:text-slate-700"><i class="ph-bold ph-x text-xl"></i></button>
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
+            <div class="p-4 sm:p-5 bg-agro-700 text-white flex justify-between items-center">
+                <h3 class="font-display font-bold text-base sm:text-lg" id="product-modal-title">Tambah Produk Baru</h3>
+                <button onclick="closeModal('product-modal')" class="text-white/80 hover:text-white"><i class="ph-bold ph-x text-xl"></i></button>
             </div>
-            <form id="product-form" onsubmit="saveProduct(event)" class="p-5 space-y-4 overflow-y-auto">
+            <form id="product-form" onsubmit="saveProduct(event)" class="p-5 overflow-y-auto space-y-3.5">
                 <input type="hidden" id="prod-id">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bibit / Produk *</label>
                         <input type="text" id="prod-name" required placeholder="Contoh: Bibit Durian Musang King" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode SKU *</label>
-                        <input type="text" id="prod-sku" required placeholder="BBT-001" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-700">Kode SKU (Opsional)</label>
+                            <button type="button" onclick="fillAutoSku()" class="text-[10px] font-bold text-agro-700 hover:underline">⚡ Isi Otomatis</button>
+                        </div>
+                        <input type="text" id="prod-sku" placeholder="Kosongkan = Otomatis" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:ring-2 focus:ring-agro-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Kategori *</label>
@@ -678,12 +712,12 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Satuan *</label>
-                        <input type="text" id="prod-unit" required placeholder="Polybag / Sak / Pcs" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        <select id="prod-unit" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500"></select>
                     </div>
                     <div class="sm:col-span-2 space-y-2">
                         <label class="block text-xs font-bold text-slate-700">Foto Produk (Upload dari HP / URL)</label>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
-                            <img id="prod-image-preview" src="https://placehold.co/120x120/e1f6e8/216b41?text=Foto" alt="Preview Foto" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                            <img id="prod-image-preview" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80" alt="Preview Foto" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
                             <div class="flex-1 space-y-1.5">
                                 <div class="flex flex-wrap gap-2">
                                     <label for="prod-image-file" class="cursor-pointer px-3 py-1.5 rounded-lg bg-agro-600 hover:bg-agro-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
@@ -773,7 +807,7 @@
                     </h4>
 
                     <div class="flex items-center gap-3 p-3 bg-agro-50/60 border border-dashed border-agro-300 rounded-2xl">
-                        <img id="set-store-photo-preview" src="https://placehold.co/120x120/27874f/ffffff?text=TOKO" alt="Foto Toko" class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm bg-white shrink-0">
+                        <img id="set-store-photo-preview" src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=200&q=80" alt="Foto Toko" class="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm bg-white shrink-0">
                         <div class="flex-1 space-y-1.5">
                             <span class="block text-xs font-bold text-slate-800">Foto Profil / Logo Toko (Upload dari HP)</span>
                             <div class="flex flex-wrap gap-2">
@@ -857,9 +891,22 @@
                     <div id="settings-category-list" class="flex flex-wrap gap-2 pt-1"></div>
                 </div>
 
+                <div class="space-y-2.5">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+                        <i class="ph-bold ph-scales"></i> Kelola Satuan Produk
+                    </h4>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-unit-name" placeholder="Nama satuan baru (misal: Pot, Liter, Pack)..." class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        <button type="button" onclick="addNewUnit()" class="px-4 py-2 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
+                            <i class="ph-bold ph-plus"></i> Tambah
+                        </button>
+                    </div>
+                    <div id="settings-unit-list" class="flex flex-wrap gap-2 pt-1"></div>
+                </div>
+
                 <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                     <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                        <i class="ph-bold ph-database"></i> Cadangkan & Pulihkan Data (Backup JSON)
+                        <i class="ph-bold ph-database"></i> Cadangkan & Pulihkan Data (Backup JSON Lokal)
                     </h4>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="exportBackupData()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5 transition">
@@ -869,6 +916,47 @@
                             <i class="ph-bold ph-upload-simple"></i> Pulihkan File
                         </label>
                         <input type="file" id="import-backup-file" accept=".json,application/json" onchange="importBackupData(event)" class="hidden">
+                    </div>
+                    <p class="text-[10px] text-slate-500">Arsip lokal otomatis tersimpan tiap pergantian bulan di HP Anda.</p>
+                </div>
+
+                <!-- PRO ONLY: CLOUD BACKUP (10-MONTH ROLLING), PERSONAL GOOGLE SHEETS & SECURITY PASSWORD -->
+                <div id="settings-pro-tools-box" class="hidden space-y-4 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200">
+                    <div class="space-y-2">
+                        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
+                            <i class="ph-fill ph-cloud-check"></i> Cadangan Online Khusus Pro (Siklus 10 Bulan)
+                        </h4>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="btn-cloud-backup-save" onclick="uploadProCloudBackup()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+                                <i class="ph-bold ph-cloud-arrow-up"></i> Simpan Cadangan Online
+                            </button>
+                            <button type="button" id="btn-cloud-backup-restore" onclick="restoreProCloudBackup()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-cloud-arrow-down"></i> Pulihkan dari Online
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-indigo-700">Menyimpan 10 bulan berjalan terakhir (Bulan ke-11 otomatis menghapus transaksi Bulan ke-1 agar tetap ringan).</p>
+                    </div>
+
+                    <div class="space-y-1.5 pt-2 border-t border-indigo-200/70">
+                        <label class="block text-xs font-bold text-indigo-900">URL Google Sheets Pribadi (Auto-Catat Tiap Transaksi — Opsional)</label>
+                        <input type="url" id="set-personal-sheets" placeholder="https://script.google.com/macros/s/.../exec (Milik Anda sendiri)" class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <p class="text-[10px] text-indigo-700">Jika diisi, setiap transaksi selesai otomatis tercatat ke akun Google Anda sendiri tanpa batas.</p>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-indigo-200/70">
+                        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
+                            <i class="ph-fill ph-shield-check"></i> Sandi Keamanan Aplikasi & Kata Pilihan (Pro)
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Sandi Masuk Aplikasi (Kosong = Nonaktif)</label>
+                                <input type="password" id="set-pro-password" placeholder="Buat sandi kunci aplikasi..." class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Kata Pilihan Mudah Diingat (Lupa Sandi)</label>
+                                <input type="text" id="set-pro-recovery" placeholder="Contoh: MERTOYUDAN / KUCING" class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -989,7 +1077,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 9: LICENSE ACTIVATION (1 KEY 2 DEV)  -->
+    <!-- MODAL 9: LICENSE & RESELLER PROMO BANNER   -->
     <!-- ========================================== -->
     <div id="license-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
@@ -1007,13 +1095,36 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4">
+                <!-- RESELLER PROMO PRICE CARD (STRIKETHROUGH + 30-DAY COUNTDOWN + SELLER WA) -->
+                <div id="reseller-promo-card" class="hidden p-4 rounded-2xl bg-gradient-to-br from-rose-600 via-rose-500 to-amber-500 text-white shadow-lg space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="promo-card-badge" class="px-2.5 py-0.5 rounded-full bg-white text-rose-600 font-display font-extrabold text-[10px] uppercase tracking-wider">
+                            ⚡ PROMO SPESIAL PRO
+                        </span>
+                        <span id="promo-card-timer" class="font-mono font-bold text-[11px] bg-slate-900/60 px-2.5 py-0.5 rounded-lg text-amber-200">
+                            Sisa 30 Hari
+                        </span>
+                    </div>
+                    <div>
+                        <div id="promo-normal-price-wrap" class="text-xs text-white/85 line-through font-semibold">Rp 250.000</div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="promo-active-price" class="font-display font-extrabold text-2xl">Rp 190.000</span>
+                            <span class="text-[11px] text-white/90">/ 1 Lisensi (2 HP Selamanya)</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="orderProLicenseViaWA()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-fill ph-whatsapp-logo text-base"></i>
+                        <span>Beli Lisensi Pro via WhatsApp</span>
+                    </button>
+                </div>
+
                 <div id="lic-status-box" class="p-3.5 rounded-2xl border bg-amber-50 border-amber-200 space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-600">Status Paket Saat Ini:</span>
                         <span id="lic-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900">GRATIS (TRIAL)</span>
                     </div>
                     <p id="lic-status-desc" class="text-xs text-slate-700 leading-relaxed">
-                        Maksimal <strong>20 produk katalog</strong>, pembayaran kasir Tunai saja, dan laporan keuangan dibatasi hanya <strong>Hari Ini</strong>.
+                        Masa coba gratis <strong>30 hari</strong> (maks. 30 produk katalog online & laporan Hari Ini + Minggu). Lewat 1 bulan katalog online nonaktif, lewat 3 bulan data katalog online dihapus otomatis.
                     </p>
                 </div>
 
@@ -1039,13 +1150,22 @@
                     </button>
                 </form>
 
+                <!-- Deactivate / Switch License Button (Shown when Pro is Active) -->
+                <div id="lic-deactivate-box" class="hidden pt-2 border-t border-slate-200 space-y-2">
+                    <button type="button" id="btn-deactivate-lic" onclick="handleDeactivateLicense()" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="ph-bold ph-sign-out text-base"></i>
+                        <span>Keluar / Pindah Lisensi ke HP Lain</span>
+                    </button>
+                    <p class="text-[10px] text-slate-500 text-center">Melepas kunci perangkat ini agar dapat diganti lisensi atau dipindah ke HP baru (maks. 2x pindah perangkat).</p>
+                </div>
+
                 <div class="pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
                     <p class="font-bold text-slate-800">Keuntungan Versi Pro (1 Lisensi = 2 HP):</p>
                     <ul class="space-y-1 text-[11px]">
-                        <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Produk & Foto Katalog <strong>Unlimited</strong> (Tanpa Batas 20 Item)</li>
-                        <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Kasir Lengkap: Diskon Manual, QRIS, Transfer Bank & Flash Sale</li>
+                        <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Produk & Katalog Online <strong>Unlimited & Aktif Selamanya</strong></li>
+                        <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Cadangan Online Cloud (Siklus 10 Bulan) + Auto-Catat Google Sheets Pribadi</li>
+                        <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Sandi Keamanan Aplikasi + Kata Pilihan Pemulihan Mandiri</li>
                         <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Laporan Laba/Rugi Lengkap (Hari, Minggu, Bulan & Tahun)</li>
-                        <li class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-agro-600"></i> Bisa Dipakai di 2 HP Sekaligus (misal: HP Owner + HP Kasir)</li>
                     </ul>
                 </div>
             </div>
@@ -1057,12 +1177,22 @@
     <!-- ========================================== -->
     <script>
         // =========================================================================
-        // [TANDA KONFIGURASI PENJUAL - WAJIB DIISI SEBELUM UPLOAD KE GITHUB]
-        // 1. Tempel URL Web App Google Apps Script Anda di dalam tanda kutip di bawah.
-        // 2. Setelah URL diisi, hapus kode demo di BUILTIN_DEMO_KEYS (sisakan {}).
+        // [1. TANDA KONFIGURASI PENJUAL - WAJIB DIISI SEBELUM UPLOAD KE GITHUB]
         // =========================================================================
-        const LICENSE_SERVER_URL = 'https://script.google.com/macros/s/AKfycbz4t2sMkBLlV1-2dkk5o9cg_xzX03vpnyYpuJckRauKoAseb17gRVBo9g1emt8rHLty/exec';
-        const FREE_MAX_PRODUCTS = 50;  // Batas maksimal katalog untuk versi Gratis (Trial)
+        const LICENSE_SERVER_URL = 'https://script.google.com/macros/s/AKfycbz4t2sMkBLlV1-2dkk5o9cg_xzX03vpnyYpuJckRauKoAseb17gRVBo9g1emt8rHLty/exec'; // <-- [WAJIB DIISI] Tempel URL Web App Google Apps Script Anda di sini
+
+        // Pengaturan Harga Promo Lisensi Pro (Mudah Diedit Kapan Saja)
+        const RESELLER_PROMO_CONFIG = {
+            active: true,                   // Ubah true (tampil) atau false (sembunyi)
+            normalPrice: 250000,            // Harga normal dicoret (Rp 250.000)
+            promoPrice: 145000,             // Harga promo aktif (Rp 145.000)
+            durationDays: 30,               // Timer 30 hari otomatis sejak klien pertama kali buka aplikasi
+            sellerWhatsApp: '628582829723' // <-- [WAJIB DIISI] Nomor WhatsApp Anda (format 628...)
+        };
+
+        const FREE_MAX_PRODUCTS = 30;  // Batas maksimal katalog untuk versi Gratis (30 item)
+        const FREE_TRIAL_DAYS = 30;    // Masa aktif katalog online gratis (30 hari / 1 bulan)
+        const FREE_PURGE_DAYS = 90;    // Batas otomatis hapus katalog online jika tidak Pro (90 hari / 3 bulan)
 
         // Kode uji coba offline sebelum Anda mengisi LICENSE_SERVER_URL di atas:
         const BUILTIN_DEMO_KEYS = {};
@@ -1078,7 +1208,17 @@
             return devId;
         }
 
+        function getOrCreateTrialStart() {
+            let startTs = Number(localStorage.getItem('agro_trial_start') || 0);
+            if (!startTs) {
+                startTs = Date.now();
+                localStorage.setItem('agro_trial_start', String(startTs));
+            }
+            return startTs;
+        }
+
         const DEVICE_ID = getOrCreateDeviceId();
+        const TRIAL_START_TS = getOrCreateTrialStart();
         let licenseState = JSON.parse(localStorage.getItem('agro_license_state')) || {
             isPro: false,
             licenseKey: '',
@@ -1090,20 +1230,38 @@
             return Boolean(licenseState && licenseState.isPro);
         }
 
-        // --- 1. DEFAULT DATA & STATE ---
+        function getTrialStatus() {
+            const elapsedMs = Math.max(0, Date.now() - TRIAL_START_TS);
+            const elapsedDays = Math.floor(elapsedMs / (1000 * 3600 * 24));
+            const daysLeft = Math.max(0, FREE_TRIAL_DAYS - elapsedDays);
+            return {
+                elapsedDays,
+                daysLeft,
+                isTrialActive: elapsedDays < FREE_TRIAL_DAYS,
+                isExpiringSoon: elapsedDays < FREE_TRIAL_DAYS && daysLeft <= 7,
+                isCatalogExpired: elapsedDays >= FREE_TRIAL_DAYS,
+                isCatalogPurged: elapsedDays >= FREE_PURGE_DAYS
+            };
+        }
+
+        // --- DEFAULT DATA & STATE (REAL TREE & PLANT PHOTOS) ---
         const DEFAULT_SETTINGS = {
-            storeName: 'AgroMaster POS',
+            storeName: 'ARGO POS',
             tagline: 'Pusat Bibit Unggul & Perlengkapan Tani',
             address: 'Jl. Raya Pertanian No. 12, Mertoyudan, Magelang',
             phone: '081234567890',
             storePhoto: '',
-            bankInfo: 'BCA 1234567890 a.n. AgroMaster / QRIS Toko',
+            bankInfo: 'BCA 1234567890 a.n. ARGO POS / QRIS Toko',
             receiptFooter: 'Terima kasih telah menanam bersama kami!',
             adminPin: '1234',
             flashSaleActive: true,
             flashSaleTitle: 'Flash Sale Bibit Buah Unggul & Pupuk!',
             flashSaleEndTime: Date.now() + 3 * 3600 * 1000,
-            categories: ['Bibit Buah', 'Bibit Kayu & Hias', 'Pupuk & Nutrisi', 'Alat Pertanian', 'Media Tanam']
+            categories: ['Bibit Buah', 'Bibit Kayu & Hias', 'Pupuk & Nutrisi', 'Alat Pertanian', 'Media Tanam'],
+            units: ['Polybag', 'Pcs', 'Sak', 'Bungkus', 'Karung', 'Kg', 'Botol', 'Paket'],
+            personalSheetsUrl: '',
+            proPassword: '',
+            proRecoveryWord: ''
         };
 
         const DEFAULT_PRODUCTS = [
@@ -1117,7 +1275,7 @@
                 promoPrice: 79000,
                 stock: 18,
                 unit: 'Polybag',
-                image: 'https://placehold.co/400x400/dcfce7/166534?text=Durian+Musang+King',
+                image: 'https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=500&q=80',
                 desc: 'Bibit durian Musang King hasil okulasi unggulan, tinggi 80-100 cm, perakaran kaki 3 kokoh cepat berbuah 3-4 tahun.'
             },
             {
@@ -1130,7 +1288,7 @@
                 promoPrice: 45000,
                 stock: 24,
                 unit: 'Polybag',
-                image: 'https://placehold.co/400x400/d1fae5/065f46?text=Alpukat+Aligator',
+                image: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=500&q=80',
                 desc: 'Alpukat jumbo dengan daging buah tebal, pulen, dan biji kecil. Tinggi bibit 70 cm siap tanam di kebun maupun pot.'
             },
             {
@@ -1143,7 +1301,7 @@
                 promoPrice: 0,
                 stock: 4,
                 unit: 'Polybag',
-                image: 'https://placehold.co/400x400/ecfccb/3f6212?text=Jambu+Kristal',
+                image: 'https://images.unsplash.com/photo-1536511132770-e5058c7e8c46?auto=format&fit=crop&w=500&q=80',
                 desc: 'Bibit cangkok/okulasi rajin berbuah sepanjang tahun, tekstur renyah manis dengan biji sangat sedikit (<3%).'
             },
             {
@@ -1156,7 +1314,7 @@
                 promoPrice: 55000,
                 stock: 15,
                 unit: 'Polybag',
-                image: 'https://placehold.co/400x400/fef3c7/92400e?text=Kelengkeng+Kristal',
+                image: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=500&q=80',
                 desc: 'Kelengkeng dataran rendah-menengah dengan dompolan buah lebat, daging tebal kering tidak berair.'
             },
             {
@@ -1169,7 +1327,7 @@
                 promoPrice: 20000,
                 stock: 40,
                 unit: 'Bungkus',
-                image: 'https://placehold.co/400x400/dbeafe/1e40af?text=Pupuk+NPK+16-16-16',
+                image: 'https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?auto=format&fit=crop&w=500&q=80',
                 desc: 'Pupuk majemuk seimbang untuk memacu pertumbuhan akar, batang, daun, serta mempercepat pembungaan tanaman.'
             },
             {
@@ -1182,7 +1340,7 @@
                 promoPrice: 0,
                 stock: 12,
                 unit: 'Pcs',
-                image: 'https://placehold.co/400x400/f1f5f9/334155?text=Gunting+Pruning+SK5',
+                image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=500&q=80',
                 desc: 'Gunting pruning tajam berbahan baja SK5 anti karat dengan pengunci aman, cocok untuk pemangkasan ranting bibit.'
             },
             {
@@ -1195,27 +1353,30 @@
                 promoPrice: 15000,
                 stock: 30,
                 unit: 'Karung',
-                image: 'https://placehold.co/400x400/f5f5f4/44403c?text=Media+Tanam+Organik',
+                image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=500&q=80',
                 desc: 'Campuran tanah subur, sekam bakar, kompos kohe fermentasi, dan cocopeat steril siap pakai untuk tabulampot.'
             },
             {
                 id: 'p8',
                 sku: 'BBT-JAT01',
-                name: 'Bibit Jati Solomon Kultur Jaringan',
+                name: 'Bibit Pohon Jati Solomon Unggul',
                 category: 'Bibit Kayu & Hias',
                 cost: 12000,
                 price: 20000,
                 promoPrice: 0,
                 stock: 50,
                 unit: 'Polybag',
-                image: 'https://placehold.co/400x400/dcfce7/14532d?text=Bibit+Jati+Solomon',
-                desc: 'Bibit kayu investasi cepat tumbuh, batang lurus silindris dengan masa panen jauh lebih singkat dibanding jati lokal.'
+                image: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=500&q=80',
+                desc: 'Bibit pohon kayu investasi cepat tumbuh, batang lurus silindris dengan masa panen jauh lebih singkat dibanding jati lokal.'
             }
         ];
 
         let storeSettings = JSON.parse(localStorage.getItem('agro_settings')) || { ...DEFAULT_SETTINGS };
         if (!Array.isArray(storeSettings.categories) || storeSettings.categories.length === 0) {
             storeSettings.categories = [...DEFAULT_SETTINGS.categories];
+        }
+        if (!Array.isArray(storeSettings.units) || storeSettings.units.length === 0) {
+            storeSettings.units = [...DEFAULT_SETTINGS.units];
         }
         let products = JSON.parse(localStorage.getItem('agro_products')) || [...DEFAULT_PRODUCTS];
         let transactions = JSON.parse(localStorage.getItem('agro_transactions')) || [];
@@ -1226,6 +1387,7 @@
         let currentFinancePeriod = 'day';
         let lastReceiptTrx = null;
         let flashSaleInterval = null;
+        let promoTimerInterval = null;
         let isCustomerMode = localStorage.getItem('agro_customer_locked') === 'true';
         const urlParams = new URLSearchParams(window.location.search);
         const isPublicCatalogLink = urlParams.get('view') === 'katalog';
@@ -1238,7 +1400,45 @@
             if (urlParams.get('sb')) storeSettings.bankInfo = urlParams.get('sb');
         }
 
+        // --- ROLLING 10-MONTH TRANSACTION CLEANUP & MONTHLY AUTO-ARCHIVE ---
+        function getMonthKey(ts) {
+            const d = new Date(ts);
+            return d.getFullYear() * 12 + d.getMonth();
+        }
+
+        function enforceTenMonthRollingTransactions() {
+            if (!Array.isArray(transactions) || transactions.length === 0) return;
+            const currentMonthKey = getMonthKey(Date.now());
+            const minAllowedMonthKey = currentMonthKey - 9; // Keeps 10 rolling months (Month 11 drops Month 1, Month 12 drops Month 2, etc.)
+            const beforeCount = transactions.length;
+            transactions = transactions.filter(t => getMonthKey(t.timestamp || Date.now()) >= minAllowedMonthKey);
+            if (transactions.length !== beforeCount && !isPublicCatalogLink) {
+                localStorage.setItem('agro_transactions', JSON.stringify(transactions));
+            }
+        }
+
+        function checkMonthlyAutoArchive() {
+            if (isPublicCatalogLink) return;
+            const now = new Date();
+            const ymKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const lastArchivedYm = localStorage.getItem('agro_last_auto_archive_ym');
+            if (lastArchivedYm && lastArchivedYm !== ymKey && transactions.length > 0) {
+                const archiveSnapshot = {
+                    archivedMonth: lastArchivedYm,
+                    createdAt: now.toISOString(),
+                    storeName: storeSettings.storeName,
+                    transactions: transactions,
+                    expenses: expenses
+                };
+                try {
+                    localStorage.setItem('agro_monthly_archive_' + lastArchivedYm, JSON.stringify(archiveSnapshot));
+                } catch (e) {}
+            }
+            localStorage.setItem('agro_last_auto_archive_ym', ymKey);
+        }
+
         function saveState() {
+            enforceTenMonthRollingTransactions();
             if (!isPublicCatalogLink) {
                 localStorage.setItem('agro_settings', JSON.stringify(storeSettings));
                 localStorage.setItem('agro_products', JSON.stringify(products));
@@ -1247,7 +1447,7 @@
             }
         }
 
-        // --- 2. FORMATTERS & UTILITIES ---
+        // --- FORMATTERS & UTILITIES ---
         function formatRupiah(num) {
             return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
         }
@@ -1324,6 +1524,11 @@
             document.getElementById(modalId).classList.add('hidden');
         }
 
+        function toggleMobileCart() {
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('translate-x-full');
+        }
+
         function switchTab(tabName) {
             if (isPublicCatalogLink || isCustomerMode) return;
             ['pos', 'inventory', 'finance'].forEach(t => {
@@ -1339,9 +1544,7 @@
                     mobBtn.classList.add('text-slate-600');
                 }
             });
-
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
-
             const activeBtn = document.getElementById(`tab-${tabName}`);
             if (activeBtn) {
                 activeBtn.classList.add('active', 'bg-white', 'text-agro-700', 'shadow-sm');
@@ -1353,12 +1556,6 @@
                 activeMobBtn.classList.remove('text-slate-600');
             }
 
-            const floatBar = document.getElementById('mobile-floating-cart-bar');
-            if (floatBar) {
-                if (tabName === 'pos') floatBar.classList.remove('hidden');
-                else floatBar.classList.add('hidden');
-            }
-
             if (tabName === 'inventory') {
                 renderInventoryTable();
                 updateKPIs();
@@ -1367,21 +1564,138 @@
             }
         }
 
-        function toggleMobileCart() {
-            const drawer = document.getElementById('cart-drawer');
-            drawer.classList.toggle('translate-x-full');
+        // --- PRO SECURITY PASSWORD LOCK & RECOVERY ---
+        function checkProPasswordLockOnBoot() {
+            if (isPublicCatalogLink) return;
+            if (isProActive() && storeSettings.proPassword && storeSettings.proPassword.trim().length > 0) {
+                document.getElementById('lock-store-title').textContent = storeSettings.storeName || 'Aplikasi Terkunci (Pro)';
+                document.getElementById('app-lock-modal').classList.remove('hidden');
+            }
         }
 
-        // --- 3. LICENSE SYSTEM (FREE vs PRO — 1 LICENSE = 2 DEVICES) ---
+        function verifyProAppPassword() {
+            const entered = document.getElementById('lock-password-input').value;
+            if (entered === storeSettings.proPassword) {
+                document.getElementById('app-lock-modal').classList.add('hidden');
+                document.getElementById('lock-password-input').value = '';
+                showToast('Akses dibuka! Selamat berjualan.');
+            } else {
+                showToast('Sandi salah! Coba lagi atau gunakan Kata Pilihan.', 'error');
+            }
+        }
+
+        function toggleForgotPasswordBox(showRecovery) {
+            const loginBox = document.getElementById('lock-login-box');
+            const recBox = document.getElementById('lock-recovery-box');
+            if (showRecovery) {
+                loginBox.classList.add('hidden');
+                recBox.classList.remove('hidden');
+            } else {
+                recBox.classList.add('hidden');
+                loginBox.classList.remove('hidden');
+            }
+        }
+
+        function recoverProAppPassword() {
+            const word = (document.getElementById('lock-recovery-word-input').value || '').trim().toUpperCase();
+            const newPass = (document.getElementById('lock-new-password-input').value || '').trim();
+            const savedWord = (storeSettings.proRecoveryWord || '').trim().toUpperCase();
+
+            if (!savedWord) {
+                showToast('Kata pilihan pemulihan belum diatur sebelumnya.', 'error');
+                return;
+            }
+            if (word !== savedWord) {
+                showToast('Kata pilihan tidak cocok!', 'error');
+                return;
+            }
+            if (newPass.length < 3) {
+                showToast('Sandi baru minimal 3 karakter!', 'warning');
+                return;
+            }
+            storeSettings.proPassword = newPass;
+            saveState();
+            toggleForgotPasswordBox(false);
+            document.getElementById('app-lock-modal').classList.add('hidden');
+            showToast('Sandi baru berhasil disimpan & aplikasi terbuka!');
+        }
+
+        // --- RESELLER PROMO BANNER & LIVE TIMER ---
+        function getResellerPromoStatus() {
+            const durationMs = (RESELLER_PROMO_CONFIG.durationDays || 30) * 24 * 3600 * 1000;
+            const endTs = TRIAL_START_TS + durationMs;
+            const remainingMs = Math.max(0, endTs - Date.now());
+            const isPromoRunning = Boolean(RESELLER_PROMO_CONFIG.active) && remainingMs > 0;
+            return {
+                isPromoRunning,
+                remainingMs,
+                activePrice: isPromoRunning ? RESELLER_PROMO_CONFIG.promoPrice : RESELLER_PROMO_CONFIG.normalPrice,
+                normalPrice: RESELLER_PROMO_CONFIG.normalPrice
+            };
+        }
+
+        function renderResellerPromoBanner() {
+            const card = document.getElementById('reseller-promo-card');
+            if (!card) return;
+            if (isProActive() || !RESELLER_PROMO_CONFIG.active) {
+                card.classList.add('hidden');
+                if (promoTimerInterval) clearInterval(promoTimerInterval);
+                return;
+            }
+
+            card.classList.remove('hidden');
+            const updatePromoUI = () => {
+                const st = getResellerPromoStatus();
+                const badgeEl = document.getElementById('promo-card-badge');
+                const timerEl = document.getElementById('promo-card-timer');
+                const normalWrap = document.getElementById('promo-normal-price-wrap');
+                const activePriceEl = document.getElementById('promo-active-price');
+
+                if (st.isPromoRunning) {
+                    const days = Math.floor(st.remainingMs / (1000 * 3600 * 24));
+                    const hrs = Math.floor((st.remainingMs % (1000 * 3600 * 24)) / 3600000);
+                    const mins = Math.floor((st.remainingMs % 3600000) / 60000);
+                    badgeEl.textContent = '⚡ HARGA PROMO SPESIAL';
+                    timerEl.textContent = `Sisa ${days}h ${String(hrs).padStart(2, '0')}j ${String(mins).padStart(2, '0')}m`;
+                    normalWrap.classList.remove('hidden');
+                    normalWrap.textContent = formatRupiah(st.normalPrice);
+                    activePriceEl.textContent = formatRupiah(st.activePrice);
+                } else {
+                    badgeEl.textContent = '👑 PAKET LISENSI PRO';
+                    timerEl.textContent = 'Harga Normal';
+                    normalWrap.classList.add('hidden');
+                    activePriceEl.textContent = formatRupiah(st.normalPrice);
+                }
+            };
+
+            updatePromoUI();
+            if (promoTimerInterval) clearInterval(promoTimerInterval);
+            promoTimerInterval = setInterval(updatePromoUI, 15000);
+        }
+
+        function orderProLicenseViaWA() {
+            const st = getResellerPromoStatus();
+            const sellerPhone = formatPhoneWA(RESELLER_PROMO_CONFIG.sellerWhatsApp);
+            const labelHarga = st.isPromoRunning ? `Harga Promo *${formatRupiah(st.activePrice)}*` : `Harga Normal *${formatRupiah(st.normalPrice)}*`;
+            const msg = `Halo Admin, saya ingin membeli *Lisensi AgroMaster POS Pro* (1 Lisensi untuk 2 HP) dengan ${labelHarga}.\n\nID Perangkat Saya: *${DEVICE_ID}*\nNama Toko: *${storeSettings.storeName}*\n\nMohon info nomor rekening pembayarannya ya. Terima kasih!`;
+            const url = sellerPhone ? `https://wa.me/${sellerPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            openExternalWhatsApp(url);
+        }
+
+        // --- LICENSE SYSTEM (FREE 30 DAYS TRIAL vs PRO — 1 LICENSE = 2 DEVICES) ---
         function applyLicenseRestrictionsToUI() {
             const pro = isProActive();
+            const trial = getTrialStatus();
             const badge = document.getElementById('license-header-badge');
             if (pro) {
                 badge.textContent = 'PRO';
                 badge.className = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-indigo-600 text-white shadow-sm shrink-0';
+            } else if (trial.isTrialActive) {
+                badge.textContent = `FREE (${trial.daysLeft}H)`;
+                badge.className = `cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold ${trial.isExpiringSoon ? 'bg-rose-100 text-rose-800 border border-rose-300 animate-pulse' : 'bg-amber-100 text-amber-800 border border-amber-300'} shrink-0`;
             } else {
-                badge.textContent = 'FREE';
-                badge.className = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shrink-0';
+                badge.textContent = 'FREE EXPIRED';
+                badge.className = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-rose-600 text-white shrink-0';
             }
 
             const discInput = document.getElementById('discount-input');
@@ -1403,15 +1717,39 @@
                 });
             }
 
-            document.querySelectorAll('.pro-lock-icon').forEach(icon => {
-                if (pro) icon.classList.add('hidden');
-                else icon.classList.remove('hidden');
+            document.querySelectorAll('.fin-period-btn').forEach(btn => {
+                const p = btn.dataset.period;
+                const lockIcon = btn.querySelector('.pro-lock-icon');
+                if (!lockIcon) return;
+                if (pro || p === 'day' || (p === 'week' && trial.isTrialActive)) {
+                    lockIcon.classList.add('hidden');
+                } else {
+                    lockIcon.classList.remove('hidden');
+                }
             });
 
             const quotaBanner = document.getElementById('free-quota-banner');
             if (!pro) {
                 quotaBanner.classList.remove('hidden');
-                document.getElementById('free-quota-count').textContent = `${products.length}/${FREE_MAX_PRODUCTS}`;
+                const titleEl = document.getElementById('free-quota-title');
+                const descEl = document.getElementById('free-quota-desc');
+                if (trial.isCatalogPurged) {
+                    quotaBanner.className = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    titleEl.innerHTML = `Masa Gratis > 3 Bulan — Katalog Online Otomatis Dihapus (${products.length}/${FREE_MAX_PRODUCTS})`;
+                    descEl.innerHTML = `Karena lebih dari 90 hari belum aktivasi Pro, data katalog online di server telah dihapus otomatis. Aktivasi Pro untuk aktifkan kembali tanpa batas.`;
+                } else if (trial.isCatalogExpired) {
+                    quotaBanner.className = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    titleEl.innerHTML = `Masa Coba 1 Bulan Berakhir — Katalog Online Nonaktif (${products.length}/${FREE_MAX_PRODUCTS})`;
+                    descEl.innerHTML = `Katalog online & laporan Mingguan dinonaktifkan. Segera aktivasi <strong>Lisensi Pro</strong> sebelum 3 bulan agar data katalog online tidak terhapus otomatis.`;
+                } else if (trial.isExpiringSoon) {
+                    quotaBanner.className = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    titleEl.innerHTML = `⚠️ Peringatan: Sisa ${trial.daysLeft} Hari Masa Coba Gratis! (${products.length}/${FREE_MAX_PRODUCTS} Produk)`;
+                    descEl.innerHTML = `Kurang dari 1 minggu lagi katalog online Anda akan nonaktif! Segera aktifkan <strong>Lisensi Pro</strong> agar tetap dapat memakai katalog online & produk <strong>Unlimited</strong>.`;
+                } else {
+                    quotaBanner.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    titleEl.innerHTML = `Paket Gratis (Sisa ${trial.daysLeft} Hari) — Kuota Katalog <span id="free-quota-count">${products.length}/${FREE_MAX_PRODUCTS}</span> Produk`;
+                    descEl.innerHTML = `Gratis 1 bulan katalog online (maks. ${FREE_MAX_PRODUCTS} item) & laporan Hari Ini + Minggu. Upgrade ke <strong>Pro</strong> untuk Unlimited tanpa batas waktu.`;
+                }
             } else {
                 quotaBanner.classList.add('hidden');
             }
@@ -1423,19 +1761,32 @@
             const statusBadge = document.getElementById('lic-status-badge');
             const statusDesc = document.getElementById('lic-status-desc');
             const keyInput = document.getElementById('lic-key-input');
+            const deactivateBox = document.getElementById('lic-deactivate-box');
+            const trial = getTrialStatus();
+
+            renderResellerPromoBanner();
 
             if (isProActive()) {
                 statusBox.className = 'p-3.5 rounded-2xl border bg-indigo-50 border-indigo-200 space-y-1.5';
                 statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-600 text-white';
                 statusBadge.textContent = 'AKTIF (PRO)';
-                statusDesc.innerHTML = `Lisensi <strong>${licenseState.licenseKey}</strong> aktif pada HP ini (Kuota 1 Lisensi = 2 HP). Semua fitur terbuka penuh!`;
+                statusDesc.innerHTML = `Lisensi <strong>${licenseState.licenseKey}</strong> aktif selamanya pada HP ini (Kuota 1 Lisensi = 2 HP). Semua fitur terbuka penuh!`;
                 keyInput.value = licenseState.licenseKey;
-            } else {
-                statusBox.className = 'p-3.5 rounded-2xl border bg-amber-50 border-amber-200 space-y-1.5';
-                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900';
-                statusBadge.textContent = 'GRATIS (TRIAL)';
-                statusDesc.innerHTML = `Maksimal <strong>${FREE_MAX_PRODUCTS} produk katalog</strong>, pembayaran kasir Tunai saja, dan laporan keuangan dibatasi hanya <strong>Hari Ini</strong>.`;
+                deactivateBox.classList.remove('hidden');
+            } else if (trial.isTrialActive) {
+                statusBox.className = `p-3.5 rounded-2xl border ${trial.isExpiringSoon ? 'bg-rose-50 border-rose-300' : 'bg-amber-50 border-amber-200'} space-y-1.5`;
+                statusBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${trial.isExpiringSoon ? 'bg-rose-600 text-white' : 'bg-amber-200 text-amber-900'}`;
+                statusBadge.textContent = `GRATIS (SISA ${trial.daysLeft} HARI)`;
+                statusDesc.innerHTML = `${trial.isExpiringSoon ? '<strong>⚠️ Sisa kurang dari 1 minggu!</strong> ' : ''}Gratis 1 bulan katalog online (maks. <strong>${FREE_MAX_PRODUCTS} produk</strong>) & laporan Hari Ini + Minggu. Aktivasi Pro sekarang untuk fitur Unlimited!`;
                 keyInput.value = '';
+                deactivateBox.classList.add('hidden');
+            } else {
+                statusBox.className = 'p-3.5 rounded-2xl border bg-rose-50 border-rose-300 space-y-1.5';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white';
+                statusBadge.textContent = 'GRATIS EXPIRED (> 1 BULAN)';
+                statusDesc.innerHTML = `Masa coba 1 bulan telah habis sehingga <strong>katalog online nonaktif</strong> (dan otomatis dihapus setelah 3 bulan). Masukkan kode Lisensi Pro untuk mengaktifkan kembali!`;
+                keyInput.value = '';
+                deactivateBox.classList.add('hidden');
             }
 
             document.getElementById('license-modal').classList.remove('hidden');
@@ -1484,7 +1835,7 @@
                         showToast(resData.message || 'Kode lisensi tidak valid atau sudah dipakai 2 HP!', 'error');
                     }
                 } else {
-                    if (BUILTIN_DEMO_KEYS[rawKey] || /^AGRO-PRO-[A-Z0-9]{4,12}$/.test(rawKey)) {
+                    if (BUILTIN_DEMO_KEYS[rawKey] || /^AGRO-[A-Z0-9-]{4,18}$/.test(rawKey)) {
                         licenseState = {
                             isPro: true,
                             licenseKey: rawKey,
@@ -1509,7 +1860,146 @@
             }
         }
 
-        // --- 4. STORE SETTINGS, STORE PHOTO & FLASH SALE TIMER ---
+        async function handleDeactivateLicense() {
+            if (!isProActive()) return;
+            const currentKey = licenseState.licenseKey;
+            const btn = document.getElementById('btn-deactivate-lic');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Melepas Lisensi...</span>';
+
+            try {
+                if (LICENSE_SERVER_URL) {
+                    const resp = await fetch(LICENSE_SERVER_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'deactivate',
+                            licenseKey: currentKey,
+                            deviceId: DEVICE_ID
+                        })
+                    });
+                    const resData = await resp.json();
+                    if (!resData.success) {
+                        showToast(resData.message || 'Gagal melepas lisensi.', 'error');
+                        return;
+                    }
+                    showToast(resData.message || 'Lisensi berhasil dilepas dari perangkat ini!');
+                } else {
+                    showToast('Lisensi dilepas dari perangkat ini.');
+                }
+
+                licenseState = { isPro: false, licenseKey: '', deviceId: DEVICE_ID, activatedAt: '' };
+                localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
+                applyLicenseRestrictionsToUI();
+                applyStoreSettingsToUI();
+                renderCatalog();
+                closeModal('license-modal');
+            } catch (err) {
+                showToast('Gagal terhubung ke server lisensi.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        // --- PRO CLOUD BACKUP (10-MONTH ROLLING) & RESTORE ---
+        async function uploadProCloudBackup() {
+            if (!isProActive()) {
+                showToast('Fitur Cadangan Online khusus Lisensi Pro!', 'warning');
+                return;
+            }
+            if (!LICENSE_SERVER_URL) {
+                showToast('URL Server Lisensi belum terpasang di index.html!', 'warning');
+                return;
+            }
+            enforceTenMonthRollingTransactions();
+            const btn = document.getElementById('btn-cloud-backup-save');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Menyimpan ke Cloud...</span>';
+
+            try {
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveProBackup',
+                        licenseKey: licenseState.licenseKey,
+                        deviceId: DEVICE_ID,
+                        backupData: {
+                            savedAt: new Date().toISOString(),
+                            storeSettings,
+                            products,
+                            transactions,
+                            expenses
+                        }
+                    })
+                });
+                const resData = await resp.json();
+                if (resData.success) {
+                    showToast(resData.message || 'Cadangan Online Pro berhasil disimpan!');
+                } else {
+                    showToast(resData.message || 'Gagal menyimpan cadangan online.', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal terhubung ke Cloud Backup.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        async function restoreProCloudBackup() {
+            if (!isProActive()) {
+                showToast('Fitur Pulihkan Online khusus Lisensi Pro!', 'warning');
+                return;
+            }
+            if (!LICENSE_SERVER_URL) {
+                showToast('URL Server Lisensi belum terpasang di index.html!', 'warning');
+                return;
+            }
+            const btn = document.getElementById('btn-cloud-backup-restore');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>Mengambil Data...</span>';
+
+            try {
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'restoreProBackup',
+                        licenseKey: licenseState.licenseKey,
+                        deviceId: DEVICE_ID
+                    })
+                });
+                const resData = await resp.json();
+                if (resData.success && resData.backupData) {
+                    const parsed = resData.backupData;
+                    if (parsed.storeSettings) storeSettings = { ...DEFAULT_SETTINGS, ...parsed.storeSettings };
+                    if (Array.isArray(parsed.products)) products = parsed.products;
+                    if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
+                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+                    saveState();
+                    applyStoreSettingsToUI();
+                    renderCategoryFilters();
+                    renderCatalog();
+                    updateKPIs();
+                    closeModal('settings-modal');
+                    showToast('Seluruh data toko & transaksi berhasil dipulihkan dari Online!');
+                } else {
+                    showToast(resData.message || 'Data cadangan online belum ditemukan.', 'warning');
+                }
+            } catch (err) {
+                showToast('Gagal terhubung ke Cloud Backup.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        // --- STORE SETTINGS, STORE PHOTO & FLASH SALE TIMER ---
         function applyStoreSettingsToUI() {
             document.getElementById('header-store-name').textContent = storeSettings.storeName;
             document.getElementById('header-store-tagline').textContent = storeSettings.tagline || '';
@@ -1586,7 +2076,7 @@
             renderCatalog();
         }
 
-        // --- 5. CATEGORY FILTERS & CATALOG RENDERING ---
+        // --- CATEGORY FILTERS & CATALOG RENDERING ---
         function renderCategoryFilters() {
             const container = document.getElementById('category-filters');
             const allCount = products.length;
@@ -1653,18 +2143,19 @@
                 return;
             }
 
+            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=500&q=80';
             grid.innerHTML = filtered.map(p => {
                 const promo = hasActivePromo(p);
                 const effPrice = getEffectivePrice(p);
                 const discountPct = promo ? Math.round(((p.price - effPrice) / p.price) * 100) : 0;
                 const outOfStock = p.stock <= 0;
                 const lowStock = p.stock > 0 && p.stock <= 5;
-                const imgSrc = p.image || `https://placehold.co/400x400/e1f6e8/216b41?text=${encodeURIComponent(p.name.slice(0, 15))}`;
+                const imgSrc = p.image || fallbackTreeImg;
 
                 return `
                 <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col group">
                     <div onclick="openProductDetail('${p.id}')" class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer">
-                        <img src="${imgSrc}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 ${outOfStock ? 'grayscale opacity-60' : ''}">
+                        <img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallbackTreeImg}';" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 ${outOfStock ? 'grayscale opacity-60' : ''}">
                         <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/70 text-white backdrop-blur-sm max-w-[70%] truncate">
                             ${p.category}
                         </span>
@@ -1710,7 +2201,8 @@
             const p = products.find(item => item.id === productId);
             if (!p) return;
             const effPrice = getEffectivePrice(p);
-            const imgSrc = p.image || `https://placehold.co/400x400/e1f6e8/216b41?text=${encodeURIComponent(p.name.slice(0, 15))}`;
+            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=500&q=80';
+            const imgSrc = p.image || fallbackTreeImg;
 
             document.getElementById('det-img').src = imgSrc;
             document.getElementById('det-cat').textContent = p.category;
@@ -1740,7 +2232,7 @@
             document.getElementById('detail-modal').classList.remove('hidden');
         }
 
-        // --- 6. SHOPPING CART & WHATSAPP ORDER ---
+        // --- SHOPPING CART & WHATSAPP ORDER ---
         function handlePaymentMethodChange() {
             const method = document.getElementById('payment-method').value;
             const bankBox = document.getElementById('public-cart-bank-box');
@@ -1921,7 +2413,7 @@
             openExternalWhatsApp(url);
         }
 
-        // --- 7. CHECKOUT & DIGITAL RECEIPT ---
+        // --- CHECKOUT, DIGITAL RECEIPT & PERSONAL GOOGLE SHEETS AUTO-LOG ---
         function openCheckoutModal() {
             if (cart.length === 0) return;
             const { grandTotal } = updateCartTotals();
@@ -1969,6 +2461,22 @@
             const received = Number(document.getElementById('cash-received-input').value || 0);
             const change = Math.max(0, received - grandTotal);
             document.getElementById('modal-change-amount').textContent = formatRupiah(change);
+        }
+
+        function pushTransactionToPersonalSheets(trx) {
+            if (!isProActive() || !storeSettings.personalSheetsUrl) return;
+            try {
+                fetch(storeSettings.personalSheetsUrl.trim(), {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'logTransaction',
+                        storeName: storeSettings.storeName,
+                        transaction: trx
+                    })
+                }).catch(() => {});
+            } catch (e) {}
         }
 
         function finalizeTransaction() {
@@ -2020,6 +2528,7 @@
 
             transactions.unshift(trx);
             saveState();
+            pushTransactionToPersonalSheets(trx);
 
             closeModal('checkout-modal');
             const drawer = document.getElementById('cart-drawer');
@@ -2093,7 +2602,7 @@
             openExternalWhatsApp(url);
         }
 
-        // --- 8. INVENTORY MANAGEMENT & LOCAL PHOTO UPLOAD ---
+        // --- INVENTORY MANAGEMENT & LOCAL PHOTO UPLOAD ---
         function updateKPIs() {
             const totalSku = products.length;
             const totalUnits = products.reduce((s, p) => s + Number(p.stock || 0), 0);
@@ -2117,7 +2626,8 @@
             });
 
             if (!isProActive()) {
-                document.getElementById('free-quota-count').textContent = `${totalSku}/${FREE_MAX_PRODUCTS}`;
+                const qCount = document.getElementById('free-quota-count');
+                if (qCount) qCount.textContent = `${totalSku}/${FREE_MAX_PRODUCTS}`;
             }
         }
 
@@ -2125,16 +2635,17 @@
             const tbody = document.getElementById('inventory-table-body');
             const keyword = (document.getElementById('inv-search').value || '').toLowerCase().trim();
             const list = products.filter(p => !keyword || p.name.toLowerCase().includes(keyword) || p.sku.toLowerCase().includes(keyword));
+            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80';
 
             tbody.innerHTML = list.map(p => {
                 const isLow = p.stock <= 5;
                 const promo = hasActivePromo(p);
-                const imgSrc = p.image || `https://placehold.co/80x80/e1f6e8/216b41?text=${encodeURIComponent(p.name.slice(0, 4))}`;
+                const imgSrc = p.image || fallbackTreeImg;
                 return `
                 <tr class="hover:bg-slate-50/80 transition">
                     <td class="py-3 px-3.5">
                         <div class="flex items-center gap-2.5">
-                            <img src="${imgSrc}" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                            <img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallbackTreeImg}';" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-900 text-xs sm:text-sm truncate max-w-[140px] sm:max-w-[220px]">${p.name}</div>
                                 <div class="text-[10px] font-mono text-slate-400">${p.sku} • ${p.unit}</div>
@@ -2188,6 +2699,26 @@
             select.innerHTML = storeSettings.categories.map(c => `<option value="${c}" ${c === selectedCat ? 'selected' : ''}>${c}</option>`).join('');
         }
 
+        function populateProductUnitSelect(selectedUnit = '') {
+            const select = document.getElementById('prod-unit');
+            const list = [...storeSettings.units];
+            if (selectedUnit && !list.includes(selectedUnit)) {
+                list.unshift(selectedUnit);
+            }
+            select.innerHTML = list.map(u => `<option value="${u}" ${u === selectedUnit ? 'selected' : ''}>${u}</option>`).join('');
+        }
+
+        function generateAutoSku() {
+            const prefix = 'SKU-';
+            const randNum = Math.floor(100000 + Math.random() * 900000);
+            return prefix + randNum;
+        }
+
+        function fillAutoSku() {
+            document.getElementById('prod-sku').value = generateAutoSku();
+            showToast('Kode SKU otomatis dibuat!');
+        }
+
         function openProductModal(productId = null) {
             if (!productId && !isProActive() && products.length >= FREE_MAX_PRODUCTS) {
                 showToast(`Batas maksimal ${FREE_MAX_PRODUCTS} produk untuk versi Gratis tercapai! Upgrade ke Pro untuk Unlimited.`, 'warning');
@@ -2197,7 +2728,7 @@
 
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
-            const defaultPreview = 'https://placehold.co/120x120/e1f6e8/216b41?text=Foto';
+            const defaultPreview = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80';
             document.getElementById('prod-image-preview').src = defaultPreview;
 
             if (productId) {
@@ -2212,13 +2743,15 @@
                 document.getElementById('prod-price').value = p.price;
                 document.getElementById('prod-promo-price').value = p.promoPrice || '';
                 document.getElementById('prod-stock').value = p.stock;
-                document.getElementById('prod-unit').value = p.unit;
+                populateProductUnitSelect(p.unit);
                 document.getElementById('prod-image').value = p.image || '';
                 document.getElementById('prod-image-preview').src = p.image || defaultPreview;
                 document.getElementById('prod-desc').value = p.desc || '';
             } else {
                 document.getElementById('product-modal-title').textContent = 'Tambah Produk Baru';
+                document.getElementById('prod-sku').value = generateAutoSku();
                 populateProductCategorySelect(storeSettings.categories[0]);
+                populateProductUnitSelect(storeSettings.units[0]);
             }
 
             document.getElementById('product-modal').classList.remove('hidden');
@@ -2271,7 +2804,7 @@
         function clearProductImage() {
             document.getElementById('prod-image').value = '';
             document.getElementById('prod-image-file').value = '';
-            document.getElementById('prod-image-preview').src = 'https://placehold.co/120x120/e1f6e8/216b41?text=Foto';
+            document.getElementById('prod-image-preview').src = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80';
         }
 
         function saveProduct(event) {
@@ -2282,16 +2815,17 @@
                 return;
             }
 
+            const rawSku = document.getElementById('prod-sku').value.trim().toUpperCase();
             const data = {
                 id: id || 'p-' + Date.now(),
                 name: document.getElementById('prod-name').value.trim(),
-                sku: document.getElementById('prod-sku').value.trim().toUpperCase(),
+                sku: rawSku || generateAutoSku(),
                 category: document.getElementById('prod-category').value,
                 cost: Number(document.getElementById('prod-cost').value || 0),
                 price: Number(document.getElementById('prod-price').value || 0),
                 promoPrice: Number(document.getElementById('prod-promo-price').value || 0),
                 stock: Number(document.getElementById('prod-stock').value || 0),
-                unit: document.getElementById('prod-unit').value.trim(),
+                unit: document.getElementById('prod-unit').value,
                 image: document.getElementById('prod-image').value.trim(),
                 desc: document.getElementById('prod-desc').value.trim()
             };
@@ -2325,16 +2859,20 @@
             renderCatalog();
             renderCategoryFilters();
             updateKPIs();
-            showToast(`Produk "${removed.name}" telah dihapus.`, 'warning');
-            if (localStorage.getItem('agro_catalog_published') === 'true') {
-                publishOnlineCatalog(true);
-            }
+            showToast(`Produk "${removed.name}" dihapus.`, 'warning');
         }
 
-        // --- 9. PROFIT & LOSS REPORT + VOID TRANSACTION ---
+        // --- PROFIT & LOSS REPORT + CHART + VOID TRANSACTION ---
         function setFinancePeriod(period) {
-            if (period !== 'day' && !isProActive()) {
-                showToast('Laporan Minggu, Bulan & Tahun khusus versi Lisensi Pro!', 'warning');
+            const trial = getTrialStatus();
+            const canAccessWeek = isProActive() || trial.isTrialActive;
+            if (period === 'week' && !canAccessWeek) {
+                showToast('Masa coba 1 bulan berakhir. Laporan Minggu khusus Lisensi Pro!', 'warning');
+                openLicenseModal();
+                return;
+            }
+            if ((period === 'month' || period === 'year') && !isProActive()) {
+                showToast('Laporan Bulan & Tahun khusus versi Lisensi Pro!', 'warning');
                 openLicenseModal();
                 return;
             }
@@ -2395,6 +2933,8 @@
                 netLabel.textContent = 'Laba Bersih';
             }
 
+            renderFinanceChart(filteredTrx, filteredExp, { revenue, cogs, expTotal, netProfit });
+
             const historyList = document.getElementById('history-list');
             if (filteredTrx.length === 0) {
                 historyList.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">Belum ada transaksi penjualan pada periode ini.</div>`;
@@ -2436,6 +2976,85 @@
                     </div>
                 `).join('');
             }
+        }
+
+        function renderFinanceChart(filteredTrx, filteredExp, totals) {
+            const container = document.getElementById('fin-chart-container');
+            if (!container) return;
+
+            const buckets = [];
+            const now = new Date();
+            if (currentFinancePeriod === 'day') {
+                buckets.push({
+                    label: 'Hari Ini',
+                    rev: totals.revenue,
+                    cost: totals.cogs,
+                    exp: totals.expTotal,
+                    net: Math.max(0, totals.netProfit)
+                });
+            } else if (currentFinancePeriod === 'week') {
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                    const lbl = d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' });
+                    const dayTrx = filteredTrx.filter(t => {
+                        const td = new Date(t.timestamp);
+                        return td.getDate() === d.getDate() && td.getMonth() === d.getMonth() && td.getFullYear() === d.getFullYear();
+                    });
+                    const dayExp = filteredExp.filter(e => {
+                        const ed = new Date(e.timestamp);
+                        return ed.getDate() === d.getDate() && ed.getMonth() === d.getMonth() && ed.getFullYear() === d.getFullYear();
+                    });
+                    const rev = dayTrx.reduce((s, t) => s + Number(t.total || 0), 0);
+                    const cost = dayTrx.reduce((s, t) => s + Number(t.totalCost || 0), 0);
+                    const exp = dayExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+                    buckets.push({ label: lbl, rev, cost, exp, net: Math.max(0, rev - cost - exp) });
+                }
+            } else if (currentFinancePeriod === 'month') {
+                for (let w = 1; w <= 4; w++) {
+                    const minDay = (w - 1) * 7 + 1;
+                    const maxDay = w === 4 ? 31 : w * 7;
+                    const wTrx = filteredTrx.filter(t => {
+                        const day = new Date(t.timestamp).getDate();
+                        return day >= minDay && day <= maxDay;
+                    });
+                    const wExp = filteredExp.filter(e => {
+                        const day = new Date(e.timestamp).getDate();
+                        return day >= minDay && day <= maxDay;
+                    });
+                    const rev = wTrx.reduce((s, t) => s + Number(t.total || 0), 0);
+                    const cost = wTrx.reduce((s, t) => s + Number(t.totalCost || 0), 0);
+                    const exp = wExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+                    buckets.push({ label: `Minggu ${w}`, rev, cost, exp, net: Math.max(0, rev - cost - exp) });
+                }
+            } else {
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                for (let m = 0; m < 12; m++) {
+                    const mTrx = filteredTrx.filter(t => new Date(t.timestamp).getMonth() === m);
+                    const mExp = filteredExp.filter(e => new Date(e.timestamp).getMonth() === m);
+                    const rev = mTrx.reduce((s, t) => s + Number(t.total || 0), 0);
+                    const cost = mTrx.reduce((s, t) => s + Number(t.totalCost || 0), 0);
+                    const exp = mExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+                    buckets.push({ label: monthNames[m], rev, cost, exp, net: Math.max(0, rev - cost - exp) });
+                }
+            }
+
+            const maxVal = Math.max(1, ...buckets.flatMap(b => [b.rev, b.cost, b.exp, b.net]));
+            container.innerHTML = buckets.map(b => {
+                const hRev = Math.round((b.rev / maxVal) * 100);
+                const hCost = Math.round((b.cost / maxVal) * 100);
+                const hExp = Math.round((b.exp / maxVal) * 100);
+                const hNet = Math.round((b.net / maxVal) * 100);
+                return `
+                <div class="flex-1 flex flex-col items-center gap-1.5 min-w-[44px]">
+                    <div class="w-full h-36 sm:h-44 flex items-end justify-center gap-1 px-1">
+                        <div style="height:${Math.max(4, hRev)}%" title="Omzet: ${formatRupiah(b.rev)}" class="w-2.5 sm:w-3.5 bg-blue-500 rounded-t transition-all duration-300"></div>
+                        <div style="height:${Math.max(4, hCost)}%" title="Modal: ${formatRupiah(b.cost)}" class="w-2.5 sm:w-3.5 bg-slate-400 rounded-t transition-all duration-300"></div>
+                        <div style="height:${Math.max(4, hExp)}%" title="Biaya/Rugi: ${formatRupiah(b.exp)}" class="w-2.5 sm:w-3.5 bg-rose-500 rounded-t transition-all duration-300"></div>
+                        <div style="height:${Math.max(4, hNet)}%" title="Laba Bersih: ${formatRupiah(b.net)}" class="w-2.5 sm:w-3.5 bg-agro-600 rounded-t transition-all duration-300"></div>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-600 whitespace-nowrap">${b.label}</span>
+                </div>`;
+            }).join('');
         }
 
         function openExpenseModal() {
@@ -2493,7 +3112,7 @@
             showToast(`Transaksi ${trx.id} dibatalkan & stok dipulihkan!`, 'warning');
         }
 
-        // --- 10. STORE SETTINGS, STORE PHOTO & CATEGORIES ---
+        // --- STORE SETTINGS, STORE PHOTO & CATEGORIES ---
         function openSettingsModal() {
             document.getElementById('set-store-name').value = storeSettings.storeName || '';
             document.getElementById('set-store-phone').value = storeSettings.phone || '';
@@ -2505,9 +3124,20 @@
             document.getElementById('set-fs-active').checked = Boolean(storeSettings.flashSaleActive);
             document.getElementById('set-fs-title').value = storeSettings.flashSaleTitle || '';
             document.getElementById('set-store-photo-data').value = storeSettings.storePhoto || '';
-            document.getElementById('set-store-photo-preview').src = storeSettings.storePhoto || 'https://placehold.co/120x120/27874f/ffffff?text=TOKO';
+            document.getElementById('set-store-photo-preview').src = storeSettings.storePhoto || 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=200&q=80';
+
+            const proToolsBox = document.getElementById('settings-pro-tools-box');
+            if (isProActive()) {
+                proToolsBox.classList.remove('hidden');
+                document.getElementById('set-personal-sheets').value = storeSettings.personalSheetsUrl || '';
+                document.getElementById('set-pro-password').value = storeSettings.proPassword || '';
+                document.getElementById('set-pro-recovery').value = storeSettings.proRecoveryWord || '';
+            } else {
+                proToolsBox.classList.add('hidden');
+            }
 
             renderSettingsCategoryList();
+            renderSettingsUnitList();
             document.getElementById('settings-modal').classList.remove('hidden');
         }
 
@@ -2524,7 +3154,7 @@
         function clearStorePhoto() {
             document.getElementById('set-store-photo-data').value = '';
             document.getElementById('set-store-photo-file').value = '';
-            document.getElementById('set-store-photo-preview').src = 'https://placehold.co/120x120/27874f/ffffff?text=TOKO';
+            document.getElementById('set-store-photo-preview').src = 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=200&q=80';
         }
 
         function renderSettingsCategoryList() {
@@ -2563,15 +3193,42 @@
             renderCatalog();
         }
 
+        function renderSettingsUnitList() {
+            const container = document.getElementById('settings-unit-list');
+            if (!container) return;
+            container.innerHTML = storeSettings.units.map(u => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+                    <span>${u}</span>
+                    ${storeSettings.units.length > 1 ? `<button type="button" onclick="removeUnit('${u.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600"><i class="ph-bold ph-x"></i></button>` : ''}
+                </span>
+            `).join('');
+        }
+
+        function addNewUnit() {
+            const input = document.getElementById('new-unit-name');
+            const name = input.value.trim();
+            if (!name) return;
+            if (storeSettings.units.some(u => u.toLowerCase() === name.toLowerCase())) {
+                showToast('Satuan tersebut sudah ada!', 'warning');
+                return;
+            }
+            storeSettings.units.push(name);
+            input.value = '';
+            renderSettingsUnitList();
+            saveState();
+            showToast(`Satuan "${name}" ditambahkan!`);
+        }
+
+        function removeUnit(unitName) {
+            if (storeSettings.units.length <= 1) return;
+            storeSettings.units = storeSettings.units.filter(u => u !== unitName);
+            renderSettingsUnitList();
+            saveState();
+        }
+
         function saveStoreSettings(event) {
             event.preventDefault();
             const fsActive = document.getElementById('set-fs-active').checked;
-            if (fsActive && !isProActive()) {
-                showToast('Fitur Flash Sale khusus Lisensi Pro!', 'warning');
-                openLicenseModal();
-                return;
-            }
-
             const hrs = Math.max(1, Number(document.getElementById('set-fs-hours').value || 3));
             storeSettings.storeName = document.getElementById('set-store-name').value.trim();
             storeSettings.phone = document.getElementById('set-store-phone').value.trim();
@@ -2587,6 +3244,12 @@
                 storeSettings.flashSaleEndTime = Date.now() + hrs * 3600 * 1000;
             }
 
+            if (isProActive()) {
+                storeSettings.personalSheetsUrl = document.getElementById('set-personal-sheets').value.trim();
+                storeSettings.proPassword = document.getElementById('set-pro-password').value.trim();
+                storeSettings.proRecoveryWord = document.getElementById('set-pro-recovery').value.trim().toUpperCase();
+            }
+
             saveState();
             applyStoreSettingsToUI();
             renderCatalog();
@@ -2598,7 +3261,7 @@
             }
         }
 
-        // --- 11. BACKUP & RESTORE JSON ---
+        // --- BACKUP & RESTORE JSON ---
         function exportBackupData() {
             const payload = {
                 exportedAt: new Date().toISOString(),
@@ -2642,7 +3305,7 @@
             reader.readAsText(file);
         }
 
-        // --- 12. CUSTOMER MODE LOCK (PIN PROTECTED) ---
+        // --- CUSTOMER MODE LOCK (PIN PROTECTED) ---
         function applyCustomerModeLockState() {
             const icon = document.getElementById('icon-customer-mode');
             const label = document.getElementById('label-customer-mode');
@@ -2714,7 +3377,7 @@
             }
         }
 
-        // --- 13. SHAREABLE CUSTOMER CATALOG LINK ---
+        // --- SHAREABLE CUSTOMER CATALOG LINK ---
         function getPublicCatalogUrl() {
             const url = new URL(window.location.href);
             url.search = '';
@@ -2727,6 +3390,20 @@
         }
 
         async function publishOnlineCatalog(silent = false) {
+            const trial = getTrialStatus();
+            if (!isProActive() && trial.isCatalogExpired) {
+                if (!silent) {
+                    showToast('Masa coba gratis 1 bulan berakhir! Aktivasi Lisensi Pro untuk mengaktifkan katalog online.', 'warning');
+                    openLicenseModal();
+                }
+                return;
+            }
+            if (!isProActive() && products.length > FREE_MAX_PRODUCTS) {
+                if (!silent) {
+                    showToast(`Paket Gratis maksimal ${FREE_MAX_PRODUCTS} produk di katalog online!`, 'warning');
+                }
+                return;
+            }
             if (!LICENSE_SERVER_URL) {
                 if (!silent) showToast('URL Server belum dipasang di index.html!', 'warning');
                 return;
@@ -2746,8 +3423,10 @@
                     body: JSON.stringify({
                         action: 'publishCatalog',
                         deviceId: DEVICE_ID,
+                        licenseKey: licenseState.licenseKey || '',
+                        trialStartTs: TRIAL_START_TS,
                         storeSettings: storeSettings,
-                        products: products
+                        products: isProActive() ? products : products.slice(0, FREE_MAX_PRODUCTS)
                     })
                 });
                 const resData = await resp.json();
@@ -2857,7 +3536,7 @@
             document.getElementById('btn-wa-order-label').textContent = 'Lanjut Pesan via WhatsApp';
         }
 
-        // --- 14. PWA REGISTRATION & INSTALL PROMPT ---
+        // --- PWA REGISTRATION & INSTALL PROMPT ---
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -2886,8 +3565,10 @@
             });
         }
 
-        // --- 15. INITIALIZE APP ---
+        // --- INITIALIZE APP ---
         window.addEventListener('DOMContentLoaded', () => {
+            enforceTenMonthRollingTransactions();
+            checkMonthlyAutoArchive();
             applyLicenseRestrictionsToUI();
             applyStoreSettingsToUI();
             renderCategoryFilters();
@@ -2900,8 +3581,15 @@
                 if (tokoId) {
                     loadRemotePublicCatalog(tokoId);
                 }
-            } else if (isCustomerMode) {
-                applyCustomerModeLockState();
+            } else {
+                checkProPasswordLockOnBoot();
+                const trial = getTrialStatus();
+                if (!isProActive() && trial.isExpiringSoon) {
+                    showToast(`⚠️ Masa coba gratis sisa ${trial.daysLeft} hari! Aktivasi Pro agar katalog tetap aktif & Unlimited.`, 'warning');
+                }
+                if (isCustomerMode) {
+                    applyCustomerModeLockState();
+                }
             }
         });
     </script>
