@@ -937,10 +937,21 @@
                         <p class="text-[10px] text-indigo-700">Menyimpan 10 bulan berjalan terakhir (Bulan ke-11 otomatis menghapus transaksi Bulan ke-1 agar tetap ringan).</p>
                     </div>
 
-                    <div class="space-y-1.5 pt-2 border-t border-indigo-200/70">
-                        <label class="block text-xs font-bold text-indigo-900">URL Google Sheets Pribadi (Auto-Catat Tiap Transaksi — Opsional)</label>
-                        <input type="url" id="set-personal-sheets" placeholder="https://script.google.com/macros/s/.../exec (Milik Anda sendiri)" class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <p class="text-[10px] text-indigo-700">Jika diisi, setiap transaksi selesai otomatis tercatat ke akun Google Anda sendiri tanpa batas.</p>
+                    <div class="space-y-2 pt-2 border-t border-indigo-200/70">
+                        <label class="block text-xs font-bold text-indigo-900">Auto-Catat Transaksi ke Google Sheets via Gmail (Otomatis)</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="email" id="set-client-gmail" placeholder="Contoh: namatoko@gmail.com" class="flex-1 px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="button" id="btn-connect-gmail-sheet" onclick="connectClientGmailSheet()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs whitespace-nowrap shadow-sm transition">
+                                Hubungkan Gmail
+                            </button>
+                        </div>
+                        <div id="client-sheet-connected-box" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+                            <span class="font-semibold truncate">✓ Terhubung ke Google Sheets Anda</span>
+                            <a id="btn-open-client-sheet" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold whitespace-nowrap hover:bg-emerald-700 transition">
+                                Buka Sheets
+                            </a>
+                        </div>
+                        <p class="text-[10px] text-indigo-700">Cukup ketik Gmail HP Anda—sistem otomatis membuatkan file Google Sheets & membagikannya ke akun Anda.</p>
                     </div>
 
                     <div class="space-y-2 pt-2 border-t border-indigo-200/70">
@@ -1179,13 +1190,12 @@
         // =========================================================================
         // [1. TANDA KONFIGURASI PENJUAL - WAJIB DIISI SEBELUM UPLOAD KE GITHUB]
         // =========================================================================
-        const LICENSE_SERVER_URL = 'https://script.google.com/macros/s/AKfycbz4t2sMkBLlV1-2dkk5o9cg_xzX03vpnyYpuJckRauKoAseb17gRVBo9g1emt8rHLty/exec'; // <-- [WAJIB DIISI] Tempel URL Web App Google Apps Script Anda di sini
-
+        const LICENSE_SERVER_URL = 'https://script.google.com/macros/s/AKfycbz4t2sMkBLlV1-2dkk5o9cg_xzX03vpnyYpuJckRauKoAseb17gRVBo9g1emt8rHLty/exec'; 
         // Pengaturan Harga Promo Lisensi Pro (Mudah Diedit Kapan Saja)
         const RESELLER_PROMO_CONFIG = {
             active: true,                   // Ubah true (tampil) atau false (sembunyi)
             normalPrice: 250000,            // Harga normal dicoret (Rp 250.000)
-            promoPrice: 145000,             // Harga promo aktif (Rp 145.000)
+            promoPrice: 140000,             // Harga promo aktif (Rp 140.000)
             durationDays: 30,               // Timer 30 hari otomatis sejak klien pertama kali buka aplikasi
             sellerWhatsApp: '628382829723' // <-- [WAJIB DIISI] Nomor WhatsApp Anda (format 628...)
         };
@@ -1195,7 +1205,10 @@
         const FREE_PURGE_DAYS = 90;    // Batas otomatis hapus katalog online jika tidak Pro (90 hari / 3 bulan)
 
         // Kode uji coba offline sebelum Anda mengisi LICENSE_SERVER_URL di atas:
-        const BUILTIN_DEMO_KEYS = {};
+        const BUILTIN_DEMO_KEYS = {
+            'AGRO-PRO-2026-DEMO': 'Lisensi Demo Reseller',
+            'AGRO-VIP-8899-PRO': 'Lisensi VIP Toko'
+        };
         // =========================================================================
 
         function getOrCreateDeviceId() {
@@ -1259,7 +1272,9 @@
             flashSaleEndTime: Date.now() + 3 * 3600 * 1000,
             categories: ['Bibit Buah', 'Bibit Kayu & Hias', 'Pupuk & Nutrisi', 'Alat Pertanian', 'Media Tanam'],
             units: ['Polybag', 'Pcs', 'Sak', 'Bungkus', 'Karung', 'Kg', 'Botol', 'Paket'],
-            personalSheetsUrl: '',
+            clientGmail: '',
+            clientSheetId: '',
+            clientSheetUrl: '',
             proPassword: '',
             proRecoveryWord: ''
         };
@@ -2464,15 +2479,14 @@
         }
 
         function pushTransactionToPersonalSheets(trx) {
-            if (!isProActive() || !storeSettings.personalSheetsUrl) return;
+            if (!isProActive() || !storeSettings.clientSheetId || !LICENSE_SERVER_URL) return;
             try {
-                fetch(storeSettings.personalSheetsUrl.trim(), {
+                fetch(LICENSE_SERVER_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
-                        action: 'logTransaction',
-                        storeName: storeSettings.storeName,
+                        action: 'logClientTransaction',
+                        sheetId: storeSettings.clientSheetId,
                         transaction: trx
                     })
                 }).catch(() => {});
@@ -3129,7 +3143,15 @@
             const proToolsBox = document.getElementById('settings-pro-tools-box');
             if (isProActive()) {
                 proToolsBox.classList.remove('hidden');
-                document.getElementById('set-personal-sheets').value = storeSettings.personalSheetsUrl || '';
+                document.getElementById('set-client-gmail').value = storeSettings.clientGmail || '';
+                const connBox = document.getElementById('client-sheet-connected-box');
+                const openLink = document.getElementById('btn-open-client-sheet');
+                if (storeSettings.clientSheetUrl) {
+                    connBox.classList.remove('hidden');
+                    openLink.href = storeSettings.clientSheetUrl;
+                } else {
+                    connBox.classList.add('hidden');
+                }
                 document.getElementById('set-pro-password').value = storeSettings.proPassword || '';
                 document.getElementById('set-pro-recovery').value = storeSettings.proRecoveryWord || '';
             } else {
@@ -3178,8 +3200,6 @@
             storeSettings.categories.push(name);
             input.value = '';
             renderSettingsCategoryList();
-            saveState();
-            renderCategoryFilters();
             showToast(`Kategori "${name}" ditambahkan!`);
         }
 
@@ -3188,9 +3208,6 @@
             storeSettings.categories = storeSettings.categories.filter(c => c !== catName);
             if (activeCategory === catName) activeCategory = 'Semua';
             renderSettingsCategoryList();
-            saveState();
-            renderCategoryFilters();
-            renderCatalog();
         }
 
         function renderSettingsUnitList() {
@@ -3215,7 +3232,6 @@
             storeSettings.units.push(name);
             input.value = '';
             renderSettingsUnitList();
-            saveState();
             showToast(`Satuan "${name}" ditambahkan!`);
         }
 
@@ -3223,7 +3239,61 @@
             if (storeSettings.units.length <= 1) return;
             storeSettings.units = storeSettings.units.filter(u => u !== unitName);
             renderSettingsUnitList();
-            saveState();
+        }
+
+        async function connectClientGmailSheet() {
+            if (!isProActive()) {
+                showToast('Fitur ini khusus Lisensi Pro aktif!', 'warning');
+                return;
+            }
+            if (!LICENSE_SERVER_URL) {
+                showToast('URL Server Lisensi belum terpasang di index.html!', 'warning');
+                return;
+            }
+            const gmail = (document.getElementById('set-client-gmail').value || '').trim();
+            if (!gmail || !gmail.includes('@')) {
+                showToast('Masukkan alamat Email Gmail yang valid!', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-connect-gmail-sheet');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = 'Membuat Sheets...';
+
+            try {
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'setupClientSheet',
+                        deviceId: DEVICE_ID,
+                        clientEmail: gmail,
+                        storeName: storeSettings.storeName,
+                        existingSheetId: storeSettings.clientSheetId || ''
+                    })
+                });
+                const resData = await resp.json();
+                if (resData.success && resData.sheetUrl) {
+                    storeSettings.clientGmail = gmail;
+                    storeSettings.clientSheetId = resData.sheetId;
+                    storeSettings.clientSheetUrl = resData.sheetUrl;
+                    saveState();
+
+                    const connBox = document.getElementById('client-sheet-connected-box');
+                    const openLink = document.getElementById('btn-open-client-sheet');
+                    connBox.classList.remove('hidden');
+                    openLink.href = resData.sheetUrl;
+                    showToast(resData.message || 'Google Sheets berhasil dihubungkan!');
+                } else {
+                    showToast(resData.message || 'Gagal menghubungkan Gmail.', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal terhubung ke server. Periksa koneksi internet.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
         }
 
         function saveStoreSettings(event) {
@@ -3245,7 +3315,7 @@
             }
 
             if (isProActive()) {
-                storeSettings.personalSheetsUrl = document.getElementById('set-personal-sheets').value.trim();
+                storeSettings.clientGmail = document.getElementById('set-client-gmail').value.trim();
                 storeSettings.proPassword = document.getElementById('set-pro-password').value.trim();
                 storeSettings.proRecoveryWord = document.getElementById('set-pro-recovery').value.trim().toUpperCase();
             }
