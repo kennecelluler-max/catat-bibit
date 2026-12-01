@@ -1,4 +1,4 @@
-const CACHE_NAME = 'argo-pos-v5';
+const CACHE_NAME = 'argo-pos-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
