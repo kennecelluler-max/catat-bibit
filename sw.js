@@ -1,8 +1,9 @@
-const CACHE_NAME = 'agromaster-pos-v3';
+const CACHE_NAME = 'argo-pos-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
