@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38a765"/>
+      <stop offset="100%" stop-color="#1d5536"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d9f99d"/>
+      <stop offset="100%" stop-color="#86efac"/>
+    </linearGradient>
+  </defs>
+  <!-- Latar Belakang Kotak Membulat -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <!-- Gundukan Tanah Subur -->
+  <path d="M136 392 C176 352, 336 352, 376 392 Z" fill="#143d27" opacity="0.85"/>
+  <!-- Batang Tunas Kecil -->
+  <path d="M256 372 C256 310, 252 260, 256 205" stroke="#bbf7d0" stroke-width="20" stroke-linecap="round" fill="none"/>
+  <!-- Daun Tunas Kiri -->
+  <path d="M254 265 C195 265, 152 222, 162 168 C216 164, 252 206, 254 265 Z" fill="url(#leafGrad)"/>
+  <!-- Daun Tunas Kanan -->
+  <path d="M258 232 C318 232, 360 186, 348 134 C294 132, 260 174, 258 232 Z" fill="#ffffff"/>
+</svg>
