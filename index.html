@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="ARGO POS">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <link rel="manifest" href="./manifest.json">
     <title>ARGO POS - Katalog Bibit & Perlengkapan Pertanian</title>
     <!-- Tailwind CSS -->
@@ -1276,11 +1276,54 @@
         const FREE_TRIAL_DAYS = 30;    // Masa aktif katalog online gratis (30 hari / 1 bulan)
         const FREE_PURGE_DAYS = 90;    // Batas otomatis hapus katalog online jika tidak Pro (90 hari / 3 bulan)
 
-        // Kode uji coba offline sebelum Anda mengisi LICENSE_SERVER_URL di atas:
-        const BUILTIN_DEMO_KEYS = {
-            'AGRO-PRO-2026-DEMO': 'Lisensi Demo Reseller',
-            'AGRO-VIP-8899-PRO': 'Lisensi VIP Toko'
-        };
+        // =========================================================================
+
+        // --- KEAMANAN: pembersih data dari sumber luar (link katalog, server, file backup) ---
+        const SECRET_SETTING_KEYS = ['adminPin', 'proPassword', 'proRecoveryWord', 'clientGmail', 'clientSheetId', 'clientSheetUrl'];
+
+        function cleanText(s) { return String(s == null ? '' : s).replace(/[<>"'`\\]/g, ''); }
+        function cleanId(s) { return String(s == null ? '' : s).replace(/[^\w-]/g, ''); }
+        function cleanImg(u) {
+            u = String(u == null ? '' : u);
+            const okScheme = /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u);
+            return okScheme && !/["'<>\s]/.test(u) ? u : '';
+        }
+
+        function sanitizeProducts(list) {
+            return list.map(p => ({
+                id: cleanId(p.id),
+                sku: cleanText(p.sku),
+                name: cleanText(p.name),
+                category: cleanText(p.category),
+                unit: cleanText(p.unit),
+                desc: cleanText(p.desc),
+                image: cleanImg(p.image),
+                cost: Number(p.cost) || 0,
+                price: Number(p.price) || 0,
+                strikePrice: Number(p.strikePrice) || 0,
+                promoPrice: Number(p.promoPrice) || 0,
+                stock: Number(p.stock) || 0
+            }));
+        }
+
+        function sanitizeRemoteSettings(raw) {
+            const ss = { ...raw };
+            SECRET_SETTING_KEYS.forEach(k => delete ss[k]);
+            ['storeName', 'tagline', 'address', 'phone', 'bankInfo', 'receiptFooter', 'flashSaleTitle']
+                .forEach(k => { if (k in ss) ss[k] = cleanText(ss[k]); });
+            ss.storePhoto = cleanImg(ss.storePhoto);
+            ss.flashSaleEndTime = Number(ss.flashSaleEndTime) || 0;
+            if (Array.isArray(ss.categories)) ss.categories = ss.categories.map(cleanText); else delete ss.categories;
+            if (Array.isArray(ss.units)) ss.units = ss.units.map(cleanText); else delete ss.units;
+            return ss;
+        }
+
+        // Pengaturan yang AMAN dikirim ke server untuk katalog publik (tanpa PIN / sandi)
+        function getPublicSettings() {
+            const s = { ...storeSettings };
+            SECRET_SETTING_KEYS.forEach(k => delete s[k]);
+            return s;
+        }
         // =========================================================================
 
         function getOrCreateDeviceId() {
@@ -1484,11 +1527,11 @@
         const isPublicCatalogLink = urlParams.get('view') === 'katalog';
 
         if (isPublicCatalogLink) {
-            if (urlParams.get('sn')) storeSettings.storeName = urlParams.get('sn');
-            if (urlParams.get('sa')) storeSettings.address = urlParams.get('sa');
-            if (urlParams.get('sp')) storeSettings.phone = urlParams.get('sp');
-            if (urlParams.get('st')) storeSettings.tagline = urlParams.get('st');
-            if (urlParams.get('sb')) storeSettings.bankInfo = urlParams.get('sb');
+            if (urlParams.get('sn')) storeSettings.storeName = cleanText(urlParams.get('sn'));
+            if (urlParams.get('sa')) storeSettings.address = cleanText(urlParams.get('sa'));
+            if (urlParams.get('sp')) storeSettings.phone = cleanText(urlParams.get('sp'));
+            if (urlParams.get('st')) storeSettings.tagline = cleanText(urlParams.get('st'));
+            if (urlParams.get('sb')) storeSettings.bankInfo = cleanText(urlParams.get('sb'));
         }
 
         // --- ROLLING 10-MONTH TRANSACTION CLEANUP & MONTHLY AUTO-ARCHIVE ---
@@ -1925,22 +1968,7 @@
                         showToast(resData.message || 'Kode lisensi tidak valid atau sudah dipakai 2 HP!', 'error');
                     }
                 } else {
-                    if (BUILTIN_DEMO_KEYS[rawKey] || /^AGRO-[A-Z0-9-]{4,18}$/.test(rawKey)) {
-                        licenseState = {
-                            isPro: true,
-                            licenseKey: rawKey,
-                            deviceId: DEVICE_ID,
-                            activatedAt: new Date().toISOString()
-                        };
-                        localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
-                        applyLicenseRestrictionsToUI();
-                        applyStoreSettingsToUI();
-                        renderCatalog();
-                        closeModal('license-modal');
-                        showToast('Lisensi Pro berhasil diaktifkan pada HP ini!');
-                    } else {
-                        showToast('Format kode lisensi tidak valid! Contoh: AGRO-PRO-2026-DEMO', 'error');
-                    }
+                    showToast('URL server lisensi belum dipasang di index.html!', 'warning');
                 }
             } catch (err) {
                 showToast('Gagal terhubung ke server lisensi. Periksa koneksi internet Anda.', 'error');
@@ -2068,7 +2096,7 @@
                 if (resData.success && resData.backupData) {
                     const parsed = resData.backupData;
                     if (parsed.storeSettings) storeSettings = { ...DEFAULT_SETTINGS, ...parsed.storeSettings };
-                    if (Array.isArray(parsed.products)) products = parsed.products;
+                    if (Array.isArray(parsed.products)) products = sanitizeProducts(parsed.products);
                     if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
                     if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
                     saveState();
@@ -3524,7 +3552,7 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (parsed.storeSettings) storeSettings = { ...DEFAULT_SETTINGS, ...parsed.storeSettings };
-                    if (Array.isArray(parsed.products)) products = parsed.products;
+                    if (Array.isArray(parsed.products)) products = sanitizeProducts(parsed.products);
                     if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
                     if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
                     saveState();
@@ -3663,7 +3691,7 @@
                         deviceId: DEVICE_ID,
                         licenseKey: licenseState.licenseKey || '',
                         trialStartTs: TRIAL_START_TS,
-                        storeSettings: storeSettings,
+                        storeSettings: getPublicSettings(),
                         products: isProActive() ? products : products.slice(0, FREE_MAX_PRODUCTS)
                     })
                 });
@@ -3697,10 +3725,10 @@
                 const data = await resp.json();
                 if (data && data.success) {
                     if (data.storeSettings) {
-                        storeSettings = { ...storeSettings, ...data.storeSettings };
+                        storeSettings = { ...storeSettings, ...sanitizeRemoteSettings(data.storeSettings) };
                     }
                     if (Array.isArray(data.products) && data.products.length > 0) {
-                        products = data.products;
+                        products = sanitizeProducts(data.products);
                     }
                     applyStoreSettingsToUI();
                     renderCategoryFilters();
