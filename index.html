@@ -11,6 +11,11 @@
     <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icon.svg">
     <link id="dynamic-manifest-link" rel="manifest" href="./manifest.json">
     <title>ARGO POS - Katalog Bibit & Perlengkapan Pertanian</title>
+    <style>
+        /* Cadangan darurat: bila Tailwind belum termuat (misalnya pertama kali dibuka tanpa internet),
+           popup dan modal tetap tersembunyi. Saat Tailwind aktif, aturannya sendiri yang berlaku. */
+        .hidden { display: none; }
+    </style>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -4084,7 +4089,8 @@
         function isAppInstalledStandalone() {
             return window.matchMedia('(display-mode: standalone)').matches ||
                    window.navigator.standalone === true ||
-                   document.referrer.includes('android-app://');
+                   document.referrer.includes('android-app://') ||
+                   /; wv\)/i.test(navigator.userAgent); // dibuka di dalam APK (WebView), tidak perlu ajakan instal
         }
 
         function syncPWAInstallVisibility() {
