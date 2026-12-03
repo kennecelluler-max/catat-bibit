@@ -122,7 +122,7 @@
                 <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto text-3xl shadow-inner">
                     <i class="ph-fill ph-shield-check"></i>
                 </div>
-                <h3 class="font-display font-extrabold text-lg text-slate-900" id="lock-store-title">Aplikasi Terkunci (Pro)</h3>
+                <h3 class="font-display font-extrabold text-lg text-slate-900" id="lock-store-title">Aplikasi Terkunci</h3>
                 <p class="text-xs text-slate-500">Masukkan sandi keamanan untuk mengakses kasir & data toko.</p>
             </div>
 
@@ -451,8 +451,8 @@
                         <i class="ph-bold ph-crown text-lg"></i>
                     </div>
                     <div>
-                        <h4 class="font-display font-bold text-xs text-amber-900" id="free-quota-title">Paket Gratis (Masa Coba 30 Hari) — Kuota Katalog <span id="free-quota-count">0/30</span> Produk</h4>
-                        <p class="text-[11px] text-amber-800" id="free-quota-desc">Upgrade ke <strong>Lisensi Pro (1 Lisensi 2 Device)</strong> untuk katalog online aktif selamanya & produk tanpa batas.</p>
+                        <h4 class="font-display font-bold text-xs text-amber-900" id="free-quota-title">Versi Gratis — Produk <span id="free-quota-count">0/50</span></h4>
+                        <p class="text-[11px] text-amber-800" id="free-quota-desc">Upgrade ke <strong>Lisensi Pro (1 Lisensi 2 Device)</strong> untuk produk & katalog online tanpa batas.</p>
                     </div>
                 </div>
                 <button onclick="openLicenseModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs whitespace-nowrap shadow-sm transition">
@@ -831,6 +831,12 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Lengkap Produk</label>
                         <textarea id="prod-desc" rows="2" placeholder="Jelaskan keunggulan bibit, tinggi tanaman, atau spesifikasi alat..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500"></textarea>
                     </div>
+                    <div class="sm:col-span-2">
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-agro-50 border border-agro-100 cursor-pointer">
+                            <input type="checkbox" id="prod-in-catalog" checked class="mt-0.5 w-4 h-4 accent-emerald-600 shrink-0">
+                            <span class="text-xs text-slate-700"><strong>Tampilkan di Katalog Online</strong><br><span id="prod-catalog-hint" class="text-[11px] text-slate-500">Hilangkan centang bila produk hanya untuk kasir toko.</span></span>
+                        </label>
+                    </div>
                 </div>
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" onclick="closeModal('product-modal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Batal</button>
@@ -944,7 +950,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">PIN Buka Mode Pembeli</label>
-                            <input type="password" id="set-admin-pin" maxlength="6" placeholder="Default: 1234" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-agro-500">
+                            <input type="password" id="set-admin-pin" maxlength="6" placeholder="Kosongkan bila tidak diubah" autocomplete="off" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-agro-500">
                         </div>
                     </div>
                 </div>
@@ -1013,7 +1019,28 @@
                     <p class="text-[10px] text-slate-500">Arsip lokal otomatis tersimpan tiap pergantian bulan di HP Anda.</p>
                 </div>
 
-                <!-- PRO ONLY: CLOUD BACKUP (10-MONTH ROLLING), PERSONAL GOOGLE SHEETS & SECURITY PASSWORD -->
+                <!-- SANDI APLIKASI: untuk semua tingkatan (Gratis, Coba Pro, Pro) -->
+                <div class="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <i class="ph-fill ph-shield-check"></i> Sandi Aplikasi & Kata Pilihan
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Sandi Masuk Aplikasi</label>
+                            <input type="password" id="set-pro-password" autocomplete="new-password" placeholder="Buat sandi kunci aplikasi..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kata Pilihan Mudah Diingat (Lupa Sandi)</label>
+                            <input type="text" id="set-pro-recovery" autocomplete="off" placeholder="Contoh: MERTOYUDAN / KUCING" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs uppercase focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        </div>
+                    </div>
+                    <p id="set-pass-hint" class="text-[10px] text-slate-500">Kosongkan kolom bila tidak ingin mengubah. Sandi disimpan terenkripsi di HP ini.</p>
+                    <label id="set-pass-clear-wrap" class="hidden flex items-center gap-2 text-[11px] text-rose-700 font-semibold">
+                        <input type="checkbox" id="set-pass-clear" class="w-4 h-4 accent-rose-600"> Matikan sandi aplikasi
+                    </label>
+                </div>
+
+                <!-- PRO: CADANGAN ONLINE & GOOGLE SHEETS -->
                 <div id="settings-pro-tools-box" class="hidden space-y-4 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200">
                     <div class="space-y-2">
                         <h4 class="font-display font-bold text-xs uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
@@ -1045,22 +1072,6 @@
                             </a>
                         </div>
                         <p class="text-[10px] text-indigo-700">Cukup ketik Gmail HP Anda—sistem otomatis membuatkan file Google Sheets & membagikannya ke akun Anda.</p>
-                    </div>
-
-                    <div class="space-y-2 pt-2 border-t border-indigo-200/70">
-                        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
-                            <i class="ph-fill ph-shield-check"></i> Sandi Keamanan Aplikasi & Kata Pilihan (Pro)
-                        </h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Sandi Masuk Aplikasi (Kosong = Nonaktif)</label>
-                                <input type="password" id="set-pro-password" placeholder="Buat sandi kunci aplikasi..." class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Kata Pilihan Mudah Diingat (Lupa Sandi)</label>
-                                <input type="text" id="set-pro-recovery" placeholder="Contoh: MERTOYUDAN / KUCING" class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -1324,15 +1335,114 @@
             sellerWhatsApp: '628382829723' // <-- [WAJIB DIISI] Nomor WhatsApp Anda (format 628...)
         };
 
-        const FREE_MAX_PRODUCTS = 30;  // Batas maksimal katalog untuk versi Gratis (30 item)
-        const FREE_TRIAL_DAYS = 30;    // Masa aktif katalog online gratis (30 hari / 1 bulan)
-        const FREE_PURGE_DAYS = 90;    // Batas otomatis hapus katalog online jika tidak Pro (90 hari / 3 bulan)
+        // ===== ATURAN TINGKATAN (ubah angka di sini bila perlu; angka katalog di server harus sama) =====
+        const FREE_MAX_PRODUCTS = 50;    // Gratis: maksimal produk di kasir. Produk ke-51 ditolak sampai sebagian dihapus.
+        const FREE_MAX_CATALOG = 20;     // Gratis: maksimal item yang tayang di katalog online (tanpa batas waktu).
+        const CATALOG_GRACE_DAYS = 180;  // Setelah Coba Pro berakhir: katalog besar tetap tayang (dibekukan) sampai hari ke-180, lalu dipangkas jadi 20.
+        // =========================================================================
 
-        // Kode uji coba offline sebelum Anda mengisi LICENSE_SERVER_URL di atas:
-        const BUILTIN_DEMO_KEYS = {
-            'AGRO-PRO-2026-DEMO': 'Lisensi Demo Reseller',
-            'AGRO-VIP-8899-PRO': 'Lisensi VIP Toko'
-        };
+        // ===== PEMBERSIH DATA DARI LUAR (link katalog, server, file backup) =====
+        // Tanda kutip dan kurung sudut diganti huruf yang mirip supaya nama seperti: Gunting 8" tetap terbaca,
+        // tetapi tidak bisa menyuntikkan kode HTML/JavaScript ke halaman.
+        const SECRET_SETTING_KEYS = ['adminPin', 'proPassword', 'proRecoveryWord', 'clientGmail', 'clientSheetId', 'clientSheetUrl'];
+
+        function cleanText(s) {
+            return String(s == null ? '' : s)
+                .replace(/</g, '‹').replace(/>/g, '›')
+                .replace(/"/g, '″').replace(/'/g, '’')
+                .replace(/`/g, 'ˋ').replace(/\\/g, '/');
+        }
+        function cleanId(s) { return String(s == null ? '' : s).replace(/[^\w-]/g, ''); }
+        function cleanImg(u) {
+            u = String(u == null ? '' : u);
+            const okScheme = /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(u);
+            return okScheme && !/["'<>\s]/.test(u) ? u : '';
+        }
+
+        function sanitizeProducts(list) {
+            return list.map(p => ({
+                id: cleanId(p.id),
+                sku: cleanText(p.sku),
+                name: cleanText(p.name),
+                category: cleanText(p.category),
+                unit: cleanText(p.unit),
+                desc: cleanText(p.desc),
+                image: cleanImg(p.image),
+                cost: Number(p.cost) || 0,
+                price: Number(p.price) || 0,
+                strikePrice: Number(p.strikePrice) || 0,
+                promoPrice: Number(p.promoPrice) || 0,
+                stock: Number(p.stock) || 0,
+                inCatalog: p.inCatalog !== false
+            }));
+        }
+
+        function sanitizeRemoteSettings(raw) {
+            const ss = { ...raw };
+            SECRET_SETTING_KEYS.forEach(k => delete ss[k]);
+            ['storeName', 'tagline', 'address', 'phone', 'bankInfo', 'receiptFooter', 'flashSaleTitle']
+                .forEach(k => { if (k in ss) ss[k] = cleanText(ss[k]); });
+            ss.storePhoto = cleanImg(ss.storePhoto);
+            ss.flashSaleEndTime = Number(ss.flashSaleEndTime) || 0;
+            if (Array.isArray(ss.categories)) ss.categories = ss.categories.map(cleanText); else delete ss.categories;
+            if (Array.isArray(ss.units)) ss.units = ss.units.map(cleanText); else delete ss.units;
+            return ss;
+        }
+
+        // Pengaturan yang AMAN dikirim ke server untuk katalog publik (tanpa PIN / sandi / data Sheets)
+        function getPublicSettings() {
+            const s = { ...storeSettings };
+            SECRET_SETTING_KEYS.forEach(k => delete s[k]);
+            return s;
+        }
+
+        // Baca data dari penyimpanan HP tanpa membuat aplikasi mati bila isinya rusak.
+        // Data rusak disalin dulu ke kunci cadangan supaya tidak hilang, lalu aplikasi memakai nilai awal.
+        function safeLoadJSON(key, fallback) {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(key);
+                if (raw === null) return fallback;
+                const v = JSON.parse(raw);
+                return v === null ? fallback : v;
+            } catch (e) {
+                try { if (raw) localStorage.setItem(key + '_rusak_' + Date.now(), raw); } catch (e2) {}
+                return fallback;
+            }
+        }
+
+        // ===== PENGAMAN SANDI / PIN (tidak disimpan polos di HP maupun di file backup) =====
+        function bytesToHex(bytes) { return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join(''); }
+        function hexToBytes(hex) {
+            const out = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+            return out;
+        }
+        function canHash() { return Boolean(window.crypto && crypto.subtle); }
+        async function deriveSecret(value, saltBytes) {
+            const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(value)), 'PBKDF2', false, ['deriveBits']);
+            return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' }, key, 256));
+        }
+        async function hashSecret(value) {
+            const v = String(value == null ? '' : value);
+            if (!canHash()) return 'plain$' + v; // hanya terjadi di halaman non-HTTPS (uji lokal)
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            return 'pbkdf2$' + bytesToHex(salt) + '$' + bytesToHex(await deriveSecret(v, salt));
+        }
+        function isHashedSecret(s) { return typeof s === 'string' && (s.startsWith('pbkdf2$') || s.startsWith('plain$')); }
+        async function verifySecret(input, stored) {
+            const v = String(input == null ? '' : input);
+            const s = String(stored == null ? '' : stored);
+            if (!s) return false;
+            if (s.startsWith('pbkdf2$')) {
+                if (!canHash()) return false;
+                const parts = s.split('$');
+                if (parts.length !== 3) return false;
+                return bytesToHex(await deriveSecret(v, hexToBytes(parts[1]))) === parts[2];
+            }
+            if (s.startsWith('plain$')) return s.slice(6) === v;
+            return s === v; // data lama yang belum di-hash tetap bisa dipakai, lalu otomatis di-upgrade
+        }
         // =========================================================================
 
         function getOrCreateDeviceId() {
@@ -1357,43 +1467,181 @@
         const DEVICE_ID = getOrCreateDeviceId();
         const TRIAL_START_TS = getOrCreateTrialStart();
         const TRIAL_PRO_DAYS = 14;
-        let licenseState = JSON.parse(localStorage.getItem('agro_license_state')) || {
+        // Data akun (No. HP, kode lisensi) hanya untuk tampilan dan pemulihan. Data ini TIDAK membuka fitur Pro.
+        // Yang membuka fitur Pro hanya token bertanda tangan dari server (bagian LISENSI BERTANDA TANGAN di bawah).
+        let licenseState = safeLoadJSON('agro_license_state', null) || {
             isPro: false,
             isTrialPro: false,
             trialProExpiresAt: 0,
             registeredPhone: '',
-            registeredPassword: '',
+            registeredPassHash: '',
             licenseKey: '',
             deviceId: DEVICE_ID,
             activatedAt: ''
         };
 
-        function isTrialProRunning() {
-            return Boolean(licenseState && licenseState.isTrialPro && Number(licenseState.trialProExpiresAt || 0) > Date.now());
+        // ======================= LISENSI BERTANDA TANGAN =======================
+        // Status Pro / Coba Pro hanya sah bila ada token dari server yang tanda tangannya cocok dengan kunci publik ini.
+        // Kunci rahasia pasangannya hanya ada di server (Apps Script), sehingga token tidak bisa dipalsukan dari HP:
+        // mengubah penanda di penyimpanan HP tidak lagi membuka fitur Pro.
+        const LICENSE_PUBLIC_KEY_SPKI = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnM0C4mPcTJ2GYhakCQrJ9tvcwaF1/ecKsIJ/mCp6hmoSqFwjA0obWctAjNGQfH7UM7QV9vBNdkMcHz0n527ALcURtWlvWg46tCKSO/1IVBYKKHHLaECFDaB6Jw4A468TjIx2d1zyGJucIuQTcDGW8t1bjb/8dQ/5s1XGa4zLioymJ2ONst2wB6iWQnOWuyaDEnVvimnZUJL2BqswWtCGryPAnEvprtZ6HgAG9F0jICMIvHL41iNOKaZO0EOPe9JtInN6lU3Uvsr7BShPAq5HlipOej/bkealkvEhT7vllWtw7VDvRxc64QicL2HRhJonTdc9gbpIe8lfFB7xVp72CwIDAQAB';
+        const TOKEN_KEY = 'agro_license_token';
+        const LAST_SEEN_KEY = 'agro_last_seen';
+        let tokenState = { valid: false, tier: 'free', exp: 0, iat: 0, trialEnd: 0 };
+
+        function b64ToBytes(b64) {
+            const bin = atob(String(b64).replace(/-/g, '+').replace(/_/g, '/'));
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        // Mengembalikan isi token bila tanda tangan sah dan token ini memang untuk HP ini; selain itu null
+        async function verifyLicenseToken(token) {
+            try {
+                if (!token || typeof token !== 'string' || !canHash()) return null;
+                const parts = token.split('.');
+                if (parts.length !== 2) return null;
+                const key = await crypto.subtle.importKey('spki', b64ToBytes(LICENSE_PUBLIC_KEY_SPKI),
+                    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+                const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64ToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+                if (!ok) return null;
+                const p = JSON.parse(new TextDecoder().decode(b64ToBytes(parts[0])));
+                if (!p || p.d !== DEVICE_ID || (p.t !== 'pro' && p.t !== 'trial')) return null;
+                return p;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applyTokenPayload(p) {
+            tokenState = p
+                ? { valid: true, tier: p.t, exp: Number(p.e) || 0, iat: Number(p.i) || 0, trialEnd: Number(p.te) || 0 }
+                : { valid: false, tier: 'free', exp: 0, iat: 0, trialEnd: 0 };
+        }
+
+        // Perlindungan jam HP: jam yang dimundurkan tidak boleh memperpanjang masa Pro / Coba Pro
+        function readLastSeen() { return Number(localStorage.getItem(LAST_SEEN_KEY) || 0); }
+        function touchLastSeen() {
+            try {
+                const now = Date.now();
+                if (now > readLastSeen()) localStorage.setItem(LAST_SEEN_KEY, String(now));
+            } catch (e) {}
+        }
+        function isClockTrusted() {
+            const now = Date.now();
+            const slack = 10 * 60 * 1000;
+            if (now + slack < readLastSeen()) return false;                      // jam HP dimundurkan
+            if (tokenState.iat && now + slack < tokenState.iat) return false;    // jam lebih awal dari saat token diterbitkan
+            return true;
         }
 
         function isProActive() {
-            return Boolean(licenseState && (licenseState.isPro || isTrialProRunning()));
+            if (!tokenState.valid) return false;
+            const now = Date.now();
+            if (now >= tokenState.exp || !isClockTrusted()) return false;
+            if (tokenState.tier === 'pro') return true;
+            return tokenState.tier === 'trial' && (!tokenState.trialEnd || now < tokenState.trialEnd);
         }
-
+        function isPaidPro() { return isProActive() && tokenState.tier === 'pro'; }
+        function isTrialProRunning() { return isProActive() && tokenState.tier === 'trial'; }
         function getTrialProDaysLeft() {
             if (!isTrialProRunning()) return 0;
-            return Math.max(1, Math.ceil((Number(licenseState.trialProExpiresAt) - Date.now()) / (1000 * 3600 * 24)));
+            const end = tokenState.trialEnd || tokenState.exp;
+            return Math.max(1, Math.ceil((end - Date.now()) / (1000 * 3600 * 24)));
         }
 
-        function getTrialStatus() {
-            const elapsedMs = Math.max(0, Date.now() - TRIAL_START_TS);
-            const elapsedDays = Math.floor(elapsedMs / (1000 * 3600 * 24));
-            const daysLeft = Math.max(0, FREE_TRIAL_DAYS - elapsedDays);
+        // Ringkasan tingkatan untuk tampilan
+        function getTierInfo() {
+            if (isPaidPro()) return { tier: 'pro' };
+            if (isTrialProRunning()) return { tier: 'trial', daysLeft: getTrialProDaysLeft() };
+            const trialEnd = Number(licenseState.trialProExpiresAt || 0);
+            const triedBefore = Boolean(licenseState.isTrialPro || trialEnd);
+            const graceUntil = trialEnd ? trialEnd + CATALOG_GRACE_DAYS * 24 * 3600 * 1000 : 0;
+            const graceActive = graceUntil > Date.now();
             return {
-                elapsedDays,
-                daysLeft,
-                isTrialActive: elapsedDays < FREE_TRIAL_DAYS,
-                isExpiringSoon: elapsedDays < FREE_TRIAL_DAYS && daysLeft <= 7,
-                isCatalogExpired: elapsedDays >= FREE_TRIAL_DAYS,
-                isCatalogPurged: elapsedDays >= FREE_PURGE_DAYS
+                tier: 'free',
+                triedBefore,
+                graceActive,
+                graceUntil,
+                graceDaysLeft: graceActive ? Math.ceil((graceUntil - Date.now()) / (1000 * 3600 * 24)) : 0,
+                // pernah Pro tetapi token tidak berlaku (offline terlalu lama, jam HP salah, atau belum diperbarui)
+                needsReconnect: Boolean(licenseState.isPro || tokenState.valid)
             };
         }
+
+        // Token baru dari server (aktivasi, Coba Pro, atau pembaruan berkala). Mengembalikan true bila sah.
+        async function acceptServerToken(token) {
+            const payload = await verifyLicenseToken(token);
+            if (!payload) return false;
+            try {
+                localStorage.setItem(TOKEN_KEY, token);
+                localStorage.setItem(LAST_SEEN_KEY, String(Number(payload.i) || Date.now())); // jam server jadi acuan
+            } catch (e) {}
+            applyTokenPayload(payload);
+            return true;
+        }
+
+        function clearLicenseToken() {
+            try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+            applyTokenPayload(null);
+        }
+
+        let lastTokenRefreshTry = 0;
+        let lastProState = null;
+        function refreshLicenseUI() {
+            lastProState = isProActive();
+            applyLicenseRestrictionsToUI();
+            applyStoreSettingsToUI();
+            renderCatalog();
+            if (typeof renderInventoryTable === 'function') renderInventoryTable();
+        }
+
+        // Minta token baru ke server (diam-diam). Tidak mencabut apa pun bila server tidak terjangkau.
+        async function refreshLicenseToken(force) {
+            if (!LICENSE_SERVER_URL || isPublicCatalogLink || !navigator.onLine) return false;
+            if (!(tokenState.valid || licenseState.isPro || licenseState.isTrialPro || licenseState.licenseKey)) return false;
+            const now = Date.now();
+            if (!force && now - lastTokenRefreshTry < 5 * 60 * 1000) return false;
+            lastTokenRefreshTry = now;
+            try {
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'refreshToken', deviceId: DEVICE_ID, licenseKey: licenseState.licenseKey || '' })
+                });
+                const data = await resp.json();
+                if (data && data.token) {
+                    if (await acceptServerToken(data.token)) {
+                        if (data.trialEnd) licenseState.trialProExpiresAt = Number(data.trialEnd);
+                        if (data.tier === 'pro') licenseState.isPro = true;
+                        localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
+                        refreshLicenseUI();
+                        return true;
+                    }
+                } else if (data && data.tier === 'free') {
+                    // Server menyatakan perangkat ini tidak (lagi) berlisensi
+                    clearLicenseToken();
+                    licenseState.isPro = false;
+                    if (data.trialEnd) licenseState.trialProExpiresAt = Number(data.trialEnd);
+                    localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
+                    refreshLicenseUI();
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        // Dipanggil sekali saat aplikasi dibuka: memeriksa token yang tersimpan sebelum layar apa pun digambar
+        const licenseReady = (async () => {
+            try {
+                const stored = localStorage.getItem(TOKEN_KEY);
+                applyTokenPayload(stored ? await verifyLicenseToken(stored) : null);
+            } catch (e) {
+                applyTokenPayload(null);
+            }
+            touchLastSeen();
+            lastProState = isProActive();
+        })();
 
         // --- DEFAULT DATA & STATE (REAL TREE & PLANT PHOTOS) ---
         const DEFAULT_SETTINGS = {
@@ -1527,16 +1775,20 @@
             }
         ];
 
-        let storeSettings = JSON.parse(localStorage.getItem('agro_settings')) || { ...DEFAULT_SETTINGS };
+        let storeSettings = safeLoadJSON('agro_settings', null) || { ...DEFAULT_SETTINGS };
+        if (typeof storeSettings !== 'object' || Array.isArray(storeSettings)) storeSettings = { ...DEFAULT_SETTINGS };
         if (!Array.isArray(storeSettings.categories) || storeSettings.categories.length === 0) {
             storeSettings.categories = [...DEFAULT_SETTINGS.categories];
         }
         if (!Array.isArray(storeSettings.units) || storeSettings.units.length === 0) {
             storeSettings.units = [...DEFAULT_SETTINGS.units];
         }
-        let products = JSON.parse(localStorage.getItem('agro_products')) || [...DEFAULT_PRODUCTS];
-        let transactions = JSON.parse(localStorage.getItem('agro_transactions')) || [];
-        let expenses = JSON.parse(localStorage.getItem('agro_expenses')) || [];
+        let products = safeLoadJSON('agro_products', null);
+        if (!Array.isArray(products)) products = [...DEFAULT_PRODUCTS];
+        let transactions = safeLoadJSON('agro_transactions', []);
+        if (!Array.isArray(transactions)) transactions = [];
+        let expenses = safeLoadJSON('agro_expenses', []);
+        if (!Array.isArray(expenses)) expenses = [];
         let cart = [];
         let activeCategory = 'Semua';
         let filterPromoOnly = false;
@@ -1550,11 +1802,11 @@
         const isPublicCatalogLink = urlParams.get('view') === 'katalog';
 
         if (isPublicCatalogLink) {
-            if (urlParams.get('sn')) storeSettings.storeName = urlParams.get('sn');
-            if (urlParams.get('sa')) storeSettings.address = urlParams.get('sa');
-            if (urlParams.get('sp')) storeSettings.phone = urlParams.get('sp');
-            if (urlParams.get('st')) storeSettings.tagline = urlParams.get('st');
-            if (urlParams.get('sb')) storeSettings.bankInfo = urlParams.get('sb');
+            if (urlParams.get('sn')) storeSettings.storeName = cleanText(urlParams.get('sn'));
+            if (urlParams.get('sa')) storeSettings.address = cleanText(urlParams.get('sa'));
+            if (urlParams.get('sp')) storeSettings.phone = cleanText(urlParams.get('sp'));
+            if (urlParams.get('st')) storeSettings.tagline = cleanText(urlParams.get('st'));
+            if (urlParams.get('sb')) storeSettings.bankInfo = cleanText(urlParams.get('sb'));
         }
 
         // --- ROLLING 10-MONTH TRANSACTION CLEANUP & MONTHLY AUTO-ARCHIVE ---
@@ -1720,22 +1972,46 @@
             }
         }
 
-        // --- PRO SECURITY PASSWORD LOCK & RECOVERY ---
+        // --- SANDI APLIKASI (berlaku di semua tingkatan: Gratis, Coba Pro, Pro) ---
+        // Sandi dan kata pemulihan disimpan sebagai hash. Nama field lama (proPassword, proRecoveryWord) dipertahankan
+        // agar file backup lama tetap bisa dipulihkan.
+        let lockFailCount = 0;
+        let lockBlockedUntil = 0;
+
+        function hasAppPassword() {
+            return Boolean(storeSettings.proPassword && String(storeSettings.proPassword).length > 0);
+        }
+
         function checkProPasswordLockOnBoot() {
             if (isPublicCatalogLink) return;
-            if (isProActive() && storeSettings.proPassword && storeSettings.proPassword.trim().length > 0) {
-                document.getElementById('lock-store-title').textContent = storeSettings.storeName || 'Aplikasi Terkunci (Pro)';
+            if (hasAppPassword()) {
+                document.getElementById('lock-store-title').textContent = storeSettings.storeName || 'Aplikasi Terkunci';
                 document.getElementById('app-lock-modal').classList.remove('hidden');
             }
         }
 
-        function verifyProAppPassword() {
+        async function verifyProAppPassword() {
+            const now = Date.now();
+            if (now < lockBlockedUntil) {
+                showToast('Terlalu banyak salah. Tunggu ' + Math.ceil((lockBlockedUntil - now) / 1000) + ' detik.', 'warning');
+                return;
+            }
             const entered = document.getElementById('lock-password-input').value;
-            if (entered === storeSettings.proPassword) {
+            if (await verifySecret(entered, storeSettings.proPassword)) {
+                lockFailCount = 0;
+                if (!isHashedSecret(storeSettings.proPassword)) {
+                    storeSettings.proPassword = await hashSecret(entered); // upgrade sandi lama ke bentuk hash
+                    saveState();
+                }
                 document.getElementById('app-lock-modal').classList.add('hidden');
                 document.getElementById('lock-password-input').value = '';
                 showToast('Akses dibuka! Selamat berjualan.');
             } else {
+                lockFailCount++;
+                if (lockFailCount >= 5) {
+                    lockBlockedUntil = Date.now() + 15000;
+                    lockFailCount = 0;
+                }
                 showToast('Sandi salah! Coba lagi atau gunakan Kata Pilihan.', 'error');
             }
         }
@@ -1752,16 +2028,15 @@
             }
         }
 
-        function recoverProAppPassword() {
+        async function recoverProAppPassword() {
             const word = (document.getElementById('lock-recovery-word-input').value || '').trim().toUpperCase();
             const newPass = (document.getElementById('lock-new-password-input').value || '').trim();
-            const savedWord = (storeSettings.proRecoveryWord || '').trim().toUpperCase();
 
-            if (!savedWord) {
+            if (!storeSettings.proRecoveryWord) {
                 showToast('Kata pilihan pemulihan belum diatur sebelumnya.', 'error');
                 return;
             }
-            if (word !== savedWord) {
+            if (!(await verifySecret(word, storeSettings.proRecoveryWord))) {
                 showToast('Kata pilihan tidak cocok!', 'error');
                 return;
             }
@@ -1769,7 +2044,10 @@
                 showToast('Sandi baru minimal 3 karakter!', 'warning');
                 return;
             }
-            storeSettings.proPassword = newPass;
+            storeSettings.proPassword = await hashSecret(newPass);
+            if (!isHashedSecret(storeSettings.proRecoveryWord)) {
+                storeSettings.proRecoveryWord = await hashSecret(word);
+            }
             saveState();
             toggleForgotPasswordBox(false);
             document.getElementById('app-lock-modal').classList.add('hidden');
@@ -1841,22 +2119,21 @@
         // --- LICENSE SYSTEM (FREE 30 DAYS TRIAL vs PRO — 1 LICENSE = 2 DEVICES) ---
         function applyLicenseRestrictionsToUI() {
             const pro = isProActive();
-            const paidPro = Boolean(licenseState && licenseState.isPro);
-            const trialPro = isTrialProRunning();
-            const trial = getTrialStatus();
+            const tier = getTierInfo();
             const badge = document.getElementById('license-header-badge');
-            if (paidPro) {
+            const badgeBase = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold shrink-0 ';
+            if (tier.tier === 'pro') {
                 badge.textContent = 'PRO';
-                badge.className = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-indigo-600 text-white shadow-sm shrink-0';
-            } else if (trialPro) {
-                badge.textContent = `TRIAL PRO (${getTrialProDaysLeft()}H)`;
-                badge.className = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-emerald-600 text-white shadow-sm shrink-0';
-            } else if (trial.isTrialActive) {
-                badge.textContent = `FREE (${trial.daysLeft}H)`;
-                badge.className = `cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold ${trial.isExpiringSoon ? 'bg-rose-100 text-rose-800 border border-rose-300 animate-pulse' : 'bg-amber-100 text-amber-800 border border-amber-300'} shrink-0`;
+                badge.className = badgeBase + 'bg-indigo-600 text-white shadow-sm';
+            } else if (tier.tier === 'trial') {
+                badge.textContent = `COBA PRO (${tier.daysLeft}H)`;
+                badge.className = badgeBase + 'bg-emerald-600 text-white shadow-sm';
+            } else if (tier.needsReconnect) {
+                badge.textContent = 'PRO - SAMBUNGKAN INTERNET';
+                badge.className = badgeBase + 'bg-amber-200 text-amber-900 border border-amber-400 animate-pulse';
             } else {
-                badge.textContent = 'FREE EXPIRED';
-                badge.className = 'cursor-pointer px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold bg-rose-600 text-white shrink-0';
+                badge.textContent = 'GRATIS';
+                badge.className = badgeBase + 'bg-slate-200 text-slate-700';
             }
 
             const discInput = document.getElementById('discount-input');
@@ -1882,7 +2159,7 @@
                 const p = btn.dataset.period;
                 const lockIcon = btn.querySelector('.pro-lock-icon');
                 if (!lockIcon) return;
-                if (pro || p === 'day' || (p === 'week' && trial.isTrialActive)) {
+                if (pro || p === 'day') {
                     lockIcon.classList.add('hidden');
                 } else {
                     lockIcon.classList.remove('hidden');
@@ -1894,22 +2171,25 @@
                 quotaBanner.classList.remove('hidden');
                 const titleEl = document.getElementById('free-quota-title');
                 const descEl = document.getElementById('free-quota-desc');
-                if (trial.isCatalogPurged) {
-                    quotaBanner.className = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    titleEl.innerHTML = `Masa Gratis > 3 Bulan — Katalog Online Otomatis Dihapus (${products.length}/${FREE_MAX_PRODUCTS})`;
-                    descEl.innerHTML = `Karena lebih dari 90 hari belum aktivasi Pro, data katalog online di server telah dihapus otomatis. Aktivasi Pro untuk aktifkan kembali tanpa batas.`;
-                } else if (trial.isCatalogExpired) {
-                    quotaBanner.className = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    titleEl.innerHTML = `Masa Coba 1 Bulan Berakhir — Katalog Online Nonaktif (${products.length}/${FREE_MAX_PRODUCTS})`;
-                    descEl.innerHTML = `Katalog online & laporan Mingguan dinonaktifkan. Segera aktivasi <strong>Lisensi Pro</strong> sebelum 3 bulan agar data katalog online tidak terhapus otomatis.`;
-                } else if (trial.isExpiringSoon) {
-                    quotaBanner.className = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    titleEl.innerHTML = `⚠️ Peringatan: Sisa ${trial.daysLeft} Hari Masa Coba Gratis! (${products.length}/${FREE_MAX_PRODUCTS} Produk)`;
-                    descEl.innerHTML = `Kurang dari 1 minggu lagi katalog online Anda akan nonaktif! Segera aktifkan <strong>Lisensi Pro</strong> agar tetap dapat memakai katalog online & produk <strong>Unlimited</strong>.`;
+                const amber = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                const rose = 'bg-rose-50 border border-rose-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                const counter = `<span id="free-quota-count">${products.length}/${FREE_MAX_PRODUCTS}</span>`;
+                if (tier.needsReconnect) {
+                    quotaBanner.className = amber;
+                    titleEl.innerHTML = `Lisensi Pro Belum Terverifikasi — Sambungkan Internet`;
+                    descEl.innerHTML = `Buka aplikasi sebentar dengan internet aktif agar lisensi Pro diperbarui. Data Anda aman dan tidak ada yang hilang. Pastikan tanggal & jam HP sudah benar (otomatis).`;
+                } else if (tier.triedBefore && tier.graceActive) {
+                    quotaBanner.className = rose;
+                    titleEl.innerHTML = `Coba Pro Berakhir — Katalog Besar Tayang ${tier.graceDaysLeft} Hari Lagi (Produk ${counter})`;
+                    descEl.innerHTML = `Setelah itu katalog online dipangkas jadi ${FREE_MAX_CATALOG} item. Aktifkan <strong>Lisensi Pro</strong> agar semua tetap tayang. Produk di kasir tidak dihapus.`;
+                } else if (tier.triedBefore) {
+                    quotaBanner.className = amber;
+                    titleEl.innerHTML = `Versi Gratis — Produk ${counter} • Katalog maks. ${FREE_MAX_CATALOG} item`;
+                    descEl.innerHTML = `Coba Pro 14 Hari sudah dipakai. Aktifkan <strong>Lisensi Pro</strong> untuk produk & katalog tanpa batas, laporan lengkap, dan cadangan online.`;
                 } else {
-                    quotaBanner.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    titleEl.innerHTML = `Paket Gratis (Sisa ${trial.daysLeft} Hari) — Kuota Katalog <span id="free-quota-count">${products.length}/${FREE_MAX_PRODUCTS}</span> Produk`;
-                    descEl.innerHTML = `Gratis 1 bulan katalog online (maks. ${FREE_MAX_PRODUCTS} item) & laporan Hari Ini + Minggu. Upgrade ke <strong>Pro</strong> untuk Unlimited tanpa batas waktu.`;
+                    quotaBanner.className = amber;
+                    titleEl.innerHTML = `Versi Gratis — Produk ${counter} • Katalog maks. ${FREE_MAX_CATALOG} item`;
+                    descEl.innerHTML = `Gratis: maks. ${FREE_MAX_PRODUCTS} produk, katalog online maks. ${FREE_MAX_CATALOG} item, laporan harian. Coba <strong>Pro 14 Hari</strong> untuk membuka semua fitur.`;
                 }
             } else {
                 quotaBanner.classList.add('hidden');
@@ -1925,49 +2205,45 @@
             const deactivateBox = document.getElementById('lic-deactivate-box');
             const trialProBox = document.getElementById('trial-pro-register-box');
             const loginPhoneEl = document.getElementById('lic-login-phone');
-            const loginPassEl = document.getElementById('lic-login-password');
-            const trial = getTrialStatus();
+            const tier = getTierInfo();
 
             renderResellerPromoBanner();
             if (loginPhoneEl && licenseState.registeredPhone) loginPhoneEl.value = licenseState.registeredPhone;
-            if (loginPassEl && licenseState.registeredPassword) loginPassEl.value = licenseState.registeredPassword;
 
-            if (licenseState && licenseState.isPro) {
+            if (tier.tier === 'pro') {
                 if (trialProBox) trialProBox.classList.add('hidden');
                 statusBox.className = 'p-3.5 rounded-2xl border bg-indigo-50 border-indigo-200 space-y-1.5';
                 statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-600 text-white';
-                statusBadge.textContent = 'AKTIF (PRO PERMANEN)';
-                statusDesc.innerHTML = `Lisensi <strong>${licenseState.licenseKey}</strong> aktif selamanya pada HP ini${licenseState.registeredPhone ? ` (Akun: <strong>${licenseState.registeredPhone}</strong>)` : ''}. Semua fitur terbuka penuh!`;
+                statusBadge.textContent = 'AKTIF (PRO)';
+                statusDesc.innerHTML = `Lisensi <strong>${cleanText(licenseState.licenseKey)}</strong> aktif pada HP ini${licenseState.registeredPhone ? ` (Akun: <strong>${cleanText(licenseState.registeredPhone)}</strong>)` : ''}. Semua fitur terbuka penuh!`;
                 keyInput.value = licenseState.licenseKey;
                 deactivateBox.classList.remove('hidden');
-            } else if (isTrialProRunning()) {
+            } else if (tier.tier === 'trial') {
                 if (trialProBox) trialProBox.classList.add('hidden');
                 statusBox.className = 'p-3.5 rounded-2xl border bg-emerald-50 border-emerald-200 space-y-1.5';
                 statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white';
-                statusBadge.textContent = `TRIAL PRO (SISA ${getTrialProDaysLeft()} HARI)`;
-                statusDesc.innerHTML = `Akun <strong>${licenseState.registeredPhone}</strong> sedang menikmati <strong>Mode Pro 14 Hari</strong> penuh! Masukkan Kode Lisensi Pro di bawah kapan saja untuk mengaktifkan Pro Permanen.`;
+                statusBadge.textContent = `COBA PRO (SISA ${tier.daysLeft} HARI)`;
+                statusDesc.innerHTML = `Akun <strong>${cleanText(licenseState.registeredPhone)}</strong> sedang memakai <strong>Coba Pro 14 Hari</strong> dengan semua fitur terbuka. Masukkan Kode Lisensi Pro di bawah kapan saja untuk melanjutkan tanpa batas.`;
                 keyInput.value = '';
                 deactivateBox.classList.add('hidden');
-            } else if (trial.isTrialActive) {
-                if (trialProBox) {
-                    if (licenseState.isTrialPro && Number(licenseState.trialProExpiresAt || 0) <= Date.now()) {
-                        trialProBox.classList.add('hidden');
-                    } else {
-                        trialProBox.classList.remove('hidden');
-                    }
-                }
-                statusBox.className = `p-3.5 rounded-2xl border ${trial.isExpiringSoon ? 'bg-rose-50 border-rose-300' : 'bg-amber-50 border-amber-200'} space-y-1.5`;
-                statusBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${trial.isExpiringSoon ? 'bg-rose-600 text-white' : 'bg-amber-200 text-amber-900'}`;
-                statusBadge.textContent = `GRATIS (SISA ${trial.daysLeft} HARI)`;
-                statusDesc.innerHTML = `${trial.isExpiringSoon ? '<strong>⚠️ Sisa kurang dari 1 minggu!</strong> ' : ''}Gratis 1 bulan katalog online (maks. <strong>${FREE_MAX_PRODUCTS} produk</strong>). Daftar <strong>Coba Pro 14 Hari</strong> di atas atau masukkan Kode Lisensi Pro!`;
-                keyInput.value = '';
-                deactivateBox.classList.add('hidden');
+            } else if (tier.needsReconnect) {
+                if (trialProBox) trialProBox.classList.add('hidden');
+                statusBox.className = 'p-3.5 rounded-2xl border bg-amber-50 border-amber-300 space-y-1.5';
+                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white';
+                statusBadge.textContent = 'PRO - PERLU INTERNET';
+                statusDesc.innerHTML = `Lisensi Pro Anda belum terverifikasi di HP ini. Sambungkan internet sebentar lalu buka ulang aplikasi. Data Anda aman. Pastikan tanggal & jam HP benar.`;
+                keyInput.value = licenseState.licenseKey || '';
+                if (licenseState.isPro) deactivateBox.classList.remove('hidden'); else deactivateBox.classList.add('hidden');
             } else {
-                if (trialProBox && licenseState.isTrialPro) trialProBox.classList.add('hidden');
-                statusBox.className = 'p-3.5 rounded-2xl border bg-rose-50 border-rose-300 space-y-1.5';
-                statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white';
-                statusBadge.textContent = 'GRATIS EXPIRED (> 1 BULAN)';
-                statusDesc.innerHTML = `Masa coba telah habis. Masukkan <strong>Kode Lisensi Pro</strong> beserta No. HP & Sandi Anda untuk mengaktifkan Pro Permanen!`;
+                if (trialProBox) {
+                    if (tier.triedBefore) trialProBox.classList.add('hidden'); else trialProBox.classList.remove('hidden');
+                }
+                statusBox.className = `p-3.5 rounded-2xl border ${tier.triedBefore ? 'bg-rose-50 border-rose-300' : 'bg-amber-50 border-amber-200'} space-y-1.5`;
+                statusBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${tier.triedBefore ? 'bg-rose-600 text-white' : 'bg-amber-200 text-amber-900'}`;
+                statusBadge.textContent = tier.triedBefore ? 'GRATIS (COBA PRO BERAKHIR)' : 'GRATIS';
+                statusDesc.innerHTML = tier.triedBefore
+                    ? `Coba Pro 14 Hari sudah berakhir. ${tier.graceActive ? `Katalog besar Anda tetap tayang <strong>${tier.graceDaysLeft} hari lagi</strong>, lalu dipangkas jadi ${FREE_MAX_CATALOG} item. ` : ''}Masukkan <strong>Kode Lisensi Pro</strong> beserta No. HP & Sandi Anda untuk melanjutkan tanpa batas.`
+                    : `Versi Gratis: maks. <strong>${FREE_MAX_PRODUCTS} produk</strong>, katalog online maks. <strong>${FREE_MAX_CATALOG} item</strong>, laporan harian. Daftar <strong>Coba Pro 14 Hari</strong> di atas untuk membuka semua fitur.`;
                 keyInput.value = '';
                 deactivateBox.classList.add('hidden');
             }
@@ -1992,6 +2268,10 @@
                 showToast('Sandi minimal 4 karakter!', 'warning');
                 return;
             }
+            if (!LICENSE_SERVER_URL) {
+                showToast('URL Server Lisensi belum diisi di index.html!', 'error');
+                return;
+            }
 
             const btn = document.getElementById('btn-start-trial-pro');
             const origHtml = btn.innerHTML;
@@ -1999,27 +2279,25 @@
             btn.innerHTML = '<span>Mendaftarkan Coba Pro 14 Hari...</span>';
 
             try {
-                let expiresAt = Date.now() + TRIAL_PRO_DAYS * 24 * 3600 * 1000;
-                if (LICENSE_SERVER_URL) {
-                    const resp = await fetch(LICENSE_SERVER_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'registerTrialPro',
-                            phone: phone,
-                            password: password,
-                            deviceId: DEVICE_ID,
-                            storeName: storeSettings.storeName
-                        })
-                    });
-                    const resData = await resp.json();
-                    if (!resData.success) {
-                        showToast(resData.message || 'HP atau Nomor ini sudah pernah menggunakan Coba Pro 14 Hari.', 'error');
-                        return;
-                    }
-                    if (resData.expiresAt) expiresAt = Number(resData.expiresAt);
-                } else if (licenseState.isTrialPro) {
-                    showToast('Perangkat ini sudah pernah memakai Coba Pro 14 Hari!', 'error');
+                const passHash = await hashSecret(password); // sandi tidak pernah dikirim / disimpan polos
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'registerTrialPro',
+                        phone: phone,
+                        passHash: passHash,
+                        deviceId: DEVICE_ID,
+                        storeName: storeSettings.storeName
+                    })
+                });
+                const resData = await resp.json();
+                if (!resData.success) {
+                    showToast(resData.message || 'HP atau Nomor ini sudah pernah menggunakan Coba Pro 14 Hari.', 'error');
+                    return;
+                }
+                if (!(await acceptServerToken(resData.token))) {
+                    showToast('Server lisensi belum diperbarui sehingga Coba Pro belum bisa dibuka. Hubungi admin aplikasi.', 'error');
                     return;
                 }
 
@@ -2027,22 +2305,20 @@
                     ...licenseState,
                     isPro: false,
                     isTrialPro: true,
-                    trialProExpiresAt: expiresAt,
+                    trialProExpiresAt: Number(resData.expiresAt) || tokenState.trialEnd,
                     registeredPhone: phone,
-                    registeredPassword: password,
+                    registeredPassHash: passHash,
                     deviceId: DEVICE_ID,
                     activatedAt: new Date().toISOString()
                 };
                 if (!storeSettings.proPassword) {
-                    storeSettings.proPassword = password;
+                    storeSettings.proPassword = passHash; // sandi Coba Pro sekaligus jadi sandi aplikasi
                     saveState();
                 }
                 localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
-                applyLicenseRestrictionsToUI();
-                applyStoreSettingsToUI();
-                renderCatalog();
+                refreshLicenseUI();
                 closeModal('license-modal');
-                showToast('Selamat! Coba Mode Pro 14 Hari aktif penuh!');
+                showToast('Selamat! Coba Pro 14 Hari aktif, semua fitur terbuka!');
             } catch (err) {
                 showToast('Gagal terhubung ke server lisensi.', 'error');
             } finally {
@@ -2062,11 +2338,16 @@
                 return;
             }
 
-            if (licenseState.registeredPhone && licenseState.registeredPassword) {
-                if (phone !== licenseState.registeredPhone || pass !== licenseState.registeredPassword) {
+            if (licenseState.registeredPhone && licenseState.registeredPassHash) {
+                const passOk = await verifySecret(pass, licenseState.registeredPassHash);
+                if (phone !== licenseState.registeredPhone || !passOk) {
                     showToast('No. HP atau Sandi tidak cocok dengan akun terdaftar Anda!', 'error');
                     return;
                 }
+            }
+            if (!LICENSE_SERVER_URL) {
+                showToast('URL Server Lisensi belum diisi di index.html!', 'error');
+                return;
             }
 
             const btn = document.getElementById('btn-activate-lic');
@@ -2075,31 +2356,6 @@
             btn.innerHTML = '<span>Memverifikasi Lisensi...</span>';
 
             try {
-                if (BUILTIN_DEMO_KEYS && BUILTIN_DEMO_KEYS[rawKey]) {
-                    licenseState = {
-                        ...licenseState,
-                        isPro: true,
-                        isTrialPro: false,
-                        registeredPhone: phone || licenseState.registeredPhone || '',
-                        registeredPassword: pass || licenseState.registeredPassword || '',
-                        licenseKey: rawKey,
-                        deviceId: DEVICE_ID,
-                        activatedAt: new Date().toISOString()
-                    };
-                    localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
-                    applyLicenseRestrictionsToUI();
-                    applyStoreSettingsToUI();
-                    renderCatalog();
-                    closeModal('license-modal');
-                    showToast('Lisensi Pro Demo berhasil diaktifkan!');
-                    return;
-                }
-
-                if (!LICENSE_SERVER_URL) {
-                    showToast('URL Server Lisensi belum diisi di index.html!', 'error');
-                    return;
-                }
-
                 const resp = await fetch(LICENSE_SERVER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2111,26 +2367,28 @@
                     })
                 });
                 const resData = await resp.json();
-                if (resData.success) {
-                    licenseState = {
-                        ...licenseState,
-                        isPro: true,
-                        isTrialPro: false,
-                        registeredPhone: phone || licenseState.registeredPhone || '',
-                        registeredPassword: pass || licenseState.registeredPassword || '',
-                        licenseKey: rawKey,
-                        deviceId: DEVICE_ID,
-                        activatedAt: new Date().toISOString()
-                    };
-                    localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
-                    applyLicenseRestrictionsToUI();
-                    applyStoreSettingsToUI();
-                    renderCatalog();
-                    closeModal('license-modal');
-                    showToast(resData.message || 'Lisensi Pro berhasil diaktifkan!');
-                } else {
+                if (!resData.success) {
                     showToast(resData.message || 'Kode lisensi tidak valid.', 'error');
+                    return;
                 }
+                if (!(await acceptServerToken(resData.token))) {
+                    showToast('Kode diterima, tetapi server lisensi belum diperbarui sehingga Pro belum bisa dibuka. Hubungi admin aplikasi.', 'error');
+                    return;
+                }
+                licenseState = {
+                    ...licenseState,
+                    isPro: true,
+                    isTrialPro: false,
+                    registeredPhone: phone || licenseState.registeredPhone || '',
+                    registeredPassHash: licenseState.registeredPassHash || (pass ? await hashSecret(pass) : ''),
+                    licenseKey: rawKey,
+                    deviceId: DEVICE_ID,
+                    activatedAt: new Date().toISOString()
+                };
+                localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
+                refreshLicenseUI();
+                closeModal('license-modal');
+                showToast(resData.message || 'Lisensi Pro berhasil diaktifkan!');
             } catch (err) {
                 showToast('Gagal terhubung ke server lisensi. Periksa koneksi internet.', 'error');
             } finally {
@@ -2141,32 +2399,33 @@
 
         async function handleDeactivateLicense() {
             if (!licenseState || !licenseState.isPro) return;
+            if (!LICENSE_SERVER_URL) {
+                showToast('URL Server Lisensi belum diisi di index.html!', 'error');
+                return;
+            }
             const btn = document.getElementById('btn-deactivate-lic');
             const origHtml = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = '<span>Melepas Lisensi...</span>';
 
             try {
-                if (LICENSE_SERVER_URL && !(BUILTIN_DEMO_KEYS && BUILTIN_DEMO_KEYS[licenseState.licenseKey])) {
-                    const resp = await fetch(LICENSE_SERVER_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'deactivate',
-                            licenseKey: licenseState.licenseKey,
-                            deviceId: DEVICE_ID
-                        })
-                    });
-                    const resData = await resp.json();
-                    if (!resData.success) {
-                        showToast(resData.message || 'Gagal melepas lisensi.', 'error');
-                        return;
-                    }
-                    showToast(resData.message || 'Lisensi berhasil dilepas dari perangkat ini.');
-                } else {
-                    showToast('Lisensi demo dilepas dari perangkat ini.');
+                const resp = await fetch(LICENSE_SERVER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'deactivate',
+                        licenseKey: licenseState.licenseKey,
+                        deviceId: DEVICE_ID
+                    })
+                });
+                const resData = await resp.json();
+                if (!resData.success) {
+                    showToast(resData.message || 'Gagal melepas lisensi.', 'error');
+                    return;
                 }
+                showToast(resData.message || 'Lisensi berhasil dilepas dari perangkat ini.');
 
+                clearLicenseToken();
                 licenseState = {
                     ...licenseState,
                     isPro: false,
@@ -2174,9 +2433,7 @@
                     activatedAt: ''
                 };
                 localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
-                applyLicenseRestrictionsToUI();
-                applyStoreSettingsToUI();
-                renderCatalog();
+                refreshLicenseUI();
                 closeModal('license-modal');
             } catch (err) {
                 showToast('Gagal menghubungi server untuk melepas lisensi.', 'error');
@@ -2187,6 +2444,55 @@
         }
 
         // --- PRO CLOUD BACKUP (10-MONTH ROLLING) & RESTORE ---
+        // Membersihkan semua teks pada data transaksi/pengeluaran yang datang dari luar (file backup, cloud)
+        function deepCleanStrings(v, depth = 0) {
+            if (depth > 6) return null;
+            if (typeof v === 'string') return cleanText(v);
+            if (Array.isArray(v)) return v.slice(0, 20000).map(x => deepCleanStrings(x, depth + 1));
+            if (v && typeof v === 'object') {
+                const out = {};
+                Object.keys(v).forEach(k => { out[cleanId(k)] = deepCleanStrings(v[k], depth + 1); });
+                return out;
+            }
+            return v;
+        }
+
+        // Pengaturan toko dari backup: teks dibersihkan, sandi/PIN (sudah berupa hash) tetap dipertahankan
+        function sanitizeLocalSettings(raw) {
+            const ss = { ...raw };
+            const secrets = {};
+            SECRET_SETTING_KEYS.forEach(k => { if (typeof ss[k] === 'string') secrets[k] = ss[k]; });
+            const cleaned = sanitizeRemoteSettings(ss);
+            ['clientGmail', 'clientSheetId', 'clientSheetUrl'].forEach(k => { if (k in secrets) secrets[k] = cleanText(secrets[k]); });
+            return { ...cleaned, ...secrets };
+        }
+
+        // Dipakai oleh "Pulihkan dari file" dan "Pulihkan dari Online". Mengembalikan teks error, atau '' bila berhasil.
+        function applyRestoredData(parsed) {
+            if (!parsed || typeof parsed !== 'object') return 'Format data tidak valid.';
+            let newProducts = null;
+            if (Array.isArray(parsed.products)) {
+                newProducts = sanitizeProducts(parsed.products);
+                if (!isProActive() && newProducts.length > FREE_MAX_PRODUCTS) {
+                    return `Data ini berisi ${newProducts.length} produk, melebihi batas ${FREE_MAX_PRODUCTS} produk versi Gratis. Aktifkan Pro atau Coba Pro untuk memulihkannya.`;
+                }
+            }
+            if (parsed.storeSettings && typeof parsed.storeSettings === 'object') {
+                storeSettings = { ...DEFAULT_SETTINGS, ...sanitizeLocalSettings(parsed.storeSettings) };
+            }
+            if (newProducts) products = newProducts;
+            if (Array.isArray(parsed.transactions)) transactions = deepCleanStrings(parsed.transactions);
+            if (Array.isArray(parsed.expenses)) expenses = deepCleanStrings(parsed.expenses);
+            saveState();
+            migrateSecrets(); // sandi lama (belum terenkripsi) di file backup lama ikut diamankan
+            applyStoreSettingsToUI();
+            renderCategoryFilters();
+            renderCatalog();
+            updateKPIs();
+            closeModal('settings-modal');
+            return '';
+        }
+
         async function uploadProCloudBackup() {
             if (!isProActive()) {
                 showToast('Fitur Cadangan Online khusus Lisensi Pro!', 'warning');
@@ -2259,18 +2565,9 @@
                 });
                 const resData = await resp.json();
                 if (resData.success && resData.backupData) {
-                    const parsed = resData.backupData;
-                    if (parsed.storeSettings) storeSettings = { ...DEFAULT_SETTINGS, ...parsed.storeSettings };
-                    if (Array.isArray(parsed.products)) products = parsed.products;
-                    if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
-                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
-                    saveState();
-                    applyStoreSettingsToUI();
-                    renderCategoryFilters();
-                    renderCatalog();
-                    updateKPIs();
-                    closeModal('settings-modal');
-                    showToast('Seluruh data toko & transaksi berhasil dipulihkan dari Online!');
+                    const err = applyRestoredData(resData.backupData);
+                    if (err) showToast(err, 'error');
+                    else showToast('Seluruh data toko & transaksi berhasil dipulihkan dari Online!');
                 } else {
                     showToast(resData.message || 'Data cadangan online belum ditemukan.', 'warning');
                 }
@@ -3083,7 +3380,7 @@
 
         function openProductModal(productId = null) {
             if (!productId && !isProActive() && products.length >= FREE_MAX_PRODUCTS) {
-                showToast(`Batas maksimal ${FREE_MAX_PRODUCTS} produk untuk versi Gratis tercapai! Upgrade ke Pro untuk Unlimited.`, 'warning');
+                showToast(`Batas ${FREE_MAX_PRODUCTS} produk versi Gratis tercapai. Hapus sebagian produk, atau aktifkan Pro untuk tanpa batas.`, 'warning');
                 openLicenseModal();
                 return;
             }
@@ -3110,14 +3407,38 @@
                 document.getElementById('prod-image').value = p.image || '';
                 document.getElementById('prod-image-preview').src = p.image || defaultPreview;
                 document.getElementById('prod-desc').value = p.desc || '';
+                document.getElementById('prod-in-catalog').checked = p.inCatalog !== false;
             } else {
+                document.getElementById('prod-in-catalog').checked = true;
                 document.getElementById('product-modal-title').textContent = 'Tambah Produk Baru';
                 document.getElementById('prod-sku').value = generateAutoSku();
                 populateProductCategorySelect(storeSettings.categories[0]);
                 populateProductUnitSelect(storeSettings.units[0]);
             }
 
+            updateCatalogHint();
             document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        // Jumlah produk yang ditandai tayang di katalog (dihitung dari data kasir)
+        function countCatalogMarked(excludeId) {
+            return products.filter(p => p.id !== excludeId && p.inCatalog !== false).length;
+        }
+        function updateCatalogHint() {
+            const hint = document.getElementById('prod-catalog-hint');
+            if (!hint) return;
+            if (isProActive()) {
+                hint.textContent = 'Hilangkan centang bila produk hanya untuk kasir toko.';
+            } else {
+                const n = countCatalogMarked(document.getElementById('prod-id').value);
+                hint.textContent = `Versi Gratis: maksimal ${FREE_MAX_CATALOG} produk tayang di katalog (sekarang ${n} produk lain tercentang).`;
+            }
+        }
+
+        // Daftar produk yang dikirim ke katalog online sesuai tingkatan
+        function getCatalogProducts() {
+            const marked = products.filter(p => p.inCatalog !== false);
+            return isProActive() ? marked : marked.slice(0, FREE_MAX_CATALOG);
         }
 
         function compressImageFile(file, maxDim, callback) {
@@ -3174,7 +3495,14 @@
             event.preventDefault();
             const id = document.getElementById('prod-id').value;
             if (!id && !isProActive() && products.length >= FREE_MAX_PRODUCTS) {
-                showToast(`Maksimal ${FREE_MAX_PRODUCTS} produk untuk versi Gratis!`, 'error');
+                showToast(`Maksimal ${FREE_MAX_PRODUCTS} produk untuk versi Gratis. Hapus sebagian dulu untuk menambah.`, 'error');
+                return;
+            }
+
+            const wantCatalog = document.getElementById('prod-in-catalog').checked;
+            const wasInCatalog = id ? (products.find(p => p.id === id) || {}).inCatalog !== false : false;
+            if (wantCatalog && !wasInCatalog && !isProActive() && countCatalogMarked(id) >= FREE_MAX_CATALOG) {
+                showToast(`Katalog versi Gratis maksimal ${FREE_MAX_CATALOG} produk. Hilangkan centang katalog pada produk lain dulu.`, 'warning');
                 return;
             }
 
@@ -3200,7 +3528,8 @@
                 stock: Number(document.getElementById('prod-stock').value || 0),
                 unit: document.getElementById('prod-unit').value,
                 image: document.getElementById('prod-image').value.trim(),
-                desc: document.getElementById('prod-desc').value.trim()
+                desc: document.getElementById('prod-desc').value.trim(),
+                inCatalog: wantCatalog
             };
 
             if (id) {
@@ -3233,19 +3562,15 @@
             renderCategoryFilters();
             updateKPIs();
             showToast(`Produk "${removed.name}" dihapus.`, 'warning');
+            if (localStorage.getItem('agro_catalog_published') === 'true') {
+                publishOnlineCatalog(true);
+            }
         }
 
         // --- PROFIT & LOSS REPORT + CHART + VOID TRANSACTION ---
         function setFinancePeriod(period) {
-            const trial = getTrialStatus();
-            const canAccessWeek = isProActive() || trial.isTrialActive;
-            if (period === 'week' && !canAccessWeek) {
-                showToast('Masa coba 1 bulan berakhir. Laporan Minggu khusus Lisensi Pro!', 'warning');
-                openLicenseModal();
-                return;
-            }
-            if ((period === 'month' || period === 'year') && !isProActive()) {
-                showToast('Laporan Bulan & Tahun khusus versi Lisensi Pro!', 'warning');
+            if (period !== 'day' && !isProActive()) {
+                showToast('Laporan Minggu, Bulan & Tahun khusus Pro atau Coba Pro. Versi Gratis hanya laporan harian.', 'warning');
                 openLicenseModal();
                 return;
             }
@@ -3493,7 +3818,14 @@
             document.getElementById('set-store-address').value = storeSettings.address || '';
             document.getElementById('set-bank-info').value = storeSettings.bankInfo || '';
             document.getElementById('set-receipt-footer').value = storeSettings.receiptFooter || '';
-            document.getElementById('set-admin-pin').value = storeSettings.adminPin || '1234';
+            document.getElementById('set-admin-pin').value = '';
+            document.getElementById('set-pro-password').value = '';
+            document.getElementById('set-pro-recovery').value = '';
+            document.getElementById('set-pass-clear').checked = false;
+            document.getElementById('set-pass-clear-wrap').classList.toggle('hidden', !hasAppPassword());
+            document.getElementById('set-pass-hint').textContent = hasAppPassword()
+                ? 'Sandi aktif. Kosongkan kolom bila tidak ingin mengubah. Sandi disimpan terenkripsi di HP ini.'
+                : 'Sandi belum dibuat: siapa pun yang memegang HP ini bisa membuka kasir. Disarankan membuat sandi.';
             document.getElementById('set-fs-active').checked = Boolean(storeSettings.flashSaleActive);
             document.getElementById('set-fs-title').value = storeSettings.flashSaleTitle || '';
             document.getElementById('set-store-photo-data').value = storeSettings.storePhoto || '';
@@ -3511,8 +3843,6 @@
                 } else {
                     connBox.classList.add('hidden');
                 }
-                document.getElementById('set-pro-password').value = storeSettings.proPassword || '';
-                document.getElementById('set-pro-recovery').value = storeSettings.proRecoveryWord || '';
             } else {
                 proToolsBox.classList.add('hidden');
             }
@@ -3655,7 +3985,7 @@
             }
         }
 
-        function saveStoreSettings(event) {
+        async function saveStoreSettings(event) {
             event.preventDefault();
             const fsActive = document.getElementById('set-fs-active').checked;
             const hrs = Math.max(1, Number(document.getElementById('set-fs-hours').value || 3));
@@ -3665,7 +3995,29 @@
             storeSettings.address = document.getElementById('set-store-address').value.trim();
             storeSettings.bankInfo = document.getElementById('set-bank-info').value.trim();
             storeSettings.receiptFooter = document.getElementById('set-receipt-footer').value.trim();
-            storeSettings.adminPin = document.getElementById('set-admin-pin').value.trim() || '1234';
+            const newPin = document.getElementById('set-admin-pin').value.trim();
+            if (newPin) {
+                if (!/^\d{4,6}$/.test(newPin)) {
+                    showToast('PIN Mode Pembeli harus 4 sampai 6 angka.', 'warning');
+                    return;
+                }
+                storeSettings.adminPin = await hashSecret(newPin);
+            }
+            const newPass = document.getElementById('set-pro-password').value.trim();
+            const newRecovery = document.getElementById('set-pro-recovery').value.trim().toUpperCase();
+            if (document.getElementById('set-pass-clear').checked) {
+                storeSettings.proPassword = '';
+                storeSettings.proRecoveryWord = '';
+            } else {
+                if (newPass) {
+                    if (newPass.length < 4) {
+                        showToast('Sandi minimal 4 karakter!', 'warning');
+                        return;
+                    }
+                    storeSettings.proPassword = await hashSecret(newPass);
+                }
+                if (newRecovery) storeSettings.proRecoveryWord = await hashSecret(newRecovery);
+            }
             storeSettings.storePhoto = document.getElementById('set-store-photo-data').value;
             storeSettings.flashSaleActive = fsActive;
             storeSettings.flashSaleTitle = document.getElementById('set-fs-title').value.trim();
@@ -3675,8 +4027,6 @@
 
             if (isProActive()) {
                 storeSettings.clientGmail = document.getElementById('set-client-gmail').value.trim();
-                storeSettings.proPassword = document.getElementById('set-pro-password').value.trim();
-                storeSettings.proRecoveryWord = document.getElementById('set-pro-recovery').value.trim().toUpperCase();
             }
 
             saveState();
@@ -3716,17 +4066,9 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed.storeSettings) storeSettings = { ...DEFAULT_SETTINGS, ...parsed.storeSettings };
-                    if (Array.isArray(parsed.products)) products = parsed.products;
-                    if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
-                    if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
-                    saveState();
-                    applyStoreSettingsToUI();
-                    renderCategoryFilters();
-                    renderCatalog();
-                    updateKPIs();
-                    closeModal('settings-modal');
-                    showToast('Data berhasil dipulihkan dari file backup!');
+                    const err = applyRestoredData(parsed);
+                    if (err) showToast(err, 'error');
+                    else showToast('Data berhasil dipulihkan dari file backup!');
                 } catch (err) {
                     showToast('Format file backup tidak valid!', 'error');
                 }
@@ -3793,10 +4135,18 @@
             }
         }
 
-        function verifyAdminPin() {
+        let pinFailCount = 0;
+        let pinBlockedUntil = 0;
+        async function verifyAdminPin() {
+            const nowTs = Date.now();
+            if (nowTs < pinBlockedUntil) {
+                showToast('Terlalu banyak salah. Tunggu ' + Math.ceil((pinBlockedUntil - nowTs) / 1000) + ' detik.', 'warning');
+                return;
+            }
             const entered = document.getElementById('pin-verify-input').value.trim();
             const validPin = storeSettings.adminPin || '1234';
-            if (entered === validPin) {
+            if (await verifySecret(entered, validPin)) {
+                pinFailCount = 0;
                 isCustomerMode = false;
                 localStorage.setItem('agro_customer_locked', 'false');
                 closeModal('pin-modal');
@@ -3804,6 +4154,11 @@
                 applyStoreSettingsToUI();
                 showToast('Kunci dibuka! Selamat datang kembali Admin.');
             } else {
+                pinFailCount++;
+                if (pinFailCount >= 5) {
+                    pinBlockedUntil = Date.now() + 15000;
+                    pinFailCount = 0;
+                }
                 showToast('PIN salah! Coba lagi.', 'error');
             }
         }
@@ -3891,11 +4246,11 @@
                 const resp = await fetch(`${LICENSE_SERVER_URL}?action=getCatalog&toko=${encodeURIComponent(tokoId)}`);
                 const data = await resp.json();
                 if (data.success) {
-                    if (data.storeSettings) {
-                        storeSettings = { ...storeSettings, ...data.storeSettings };
+                    if (data.storeSettings && typeof data.storeSettings === 'object') {
+                        storeSettings = { ...storeSettings, ...sanitizeRemoteSettings(data.storeSettings) };
                     }
                     if (Array.isArray(data.products) && data.products.length > 0) {
-                        products = data.products;
+                        products = sanitizeProducts(data.products);
                     }
                     applyStoreSettingsToUI();
                     renderCategoryFilters();
@@ -3921,7 +4276,8 @@
                 error: 'ph-fill ph-x-circle text-rose-400'
             };
             toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-l-4 ${colors[type] || colors.success} flex items-center gap-2.5 text-xs font-semibold transition-all duration-300`;
-            toast.innerHTML = `<i class="${icons[type] || icons.success} text-lg shrink-0"></i><span>${message}</span>`;
+            toast.innerHTML = `<i class="${icons[type] || icons.success} text-lg shrink-0"></i><span></span>`;
+            toast.lastElementChild.textContent = String(message); // teks biasa: pesan dari luar tidak bisa menyisipkan HTML
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -4041,10 +4397,22 @@
 
         setupDynamicPWAManifest();
 
+        let lastTrimWarnTs = 0;
         async function publishOnlineCatalog(silent = false) {
             if (!LICENSE_SERVER_URL) {
                 if (!silent) showToast('URL Server Lisensi belum diisi di index.html!', 'warning');
                 return;
+            }
+            // Masa tenggang setelah Coba Pro: katalog besar di server dibiarkan utuh. Mengirim ulang sekarang
+            // akan menggantinya dengan 20 item, jadi otomatis tidak dilakukan dan yang manual perlu konfirmasi.
+            const bigMarked = products.filter(p => p.inCatalog !== false).length > FREE_MAX_CATALOG;
+            if (!isProActive() && bigMarked && getTierInfo().graceActive) {
+                if (silent) return;
+                if (Date.now() - lastTrimWarnTs > 8000) {
+                    lastTrimWarnTs = Date.now();
+                    showToast(`Katalog online akan dipangkas jadi ${FREE_MAX_CATALOG} produk. Tekan Publikasikan sekali lagi dalam 8 detik untuk melanjutkan.`, 'warning');
+                    return;
+                }
             }
             const btn = document.getElementById('btn-publish-catalog');
             const origHtml = btn ? btn.innerHTML : '';
@@ -4059,9 +4427,8 @@
                     body: JSON.stringify({
                         action: 'publishCatalog',
                         deviceId: DEVICE_ID,
-                        trialStartTs: TRIAL_START_TS,
-                        storeSettings: storeSettings,
-                        products: products
+                        storeSettings: getPublicSettings(),
+                        products: getCatalogProducts().map(p => { const { cost, ...open } = p; return open; })
                     })
                 });
                 const resData = await resp.json();
@@ -4167,8 +4534,29 @@
             });
         }
 
+        // Mengamankan sandi/PIN lama yang masih tersimpan polos (dari versi aplikasi sebelumnya atau file backup lama)
+        async function migrateSecrets() {
+            if (isPublicCatalogLink || !canHash()) return;
+            let changed = false;
+            for (const k of ['proPassword', 'proRecoveryWord', 'adminPin']) {
+                const v = storeSettings[k];
+                if (v && !isHashedSecret(v)) {
+                    storeSettings[k] = await hashSecret(String(v));
+                    changed = true;
+                }
+            }
+            if (changed) saveState();
+            if (licenseState && licenseState.registeredPassword) {
+                if (!licenseState.registeredPassHash) licenseState.registeredPassHash = await hashSecret(licenseState.registeredPassword);
+                delete licenseState.registeredPassword;
+                localStorage.setItem('agro_license_state', JSON.stringify(licenseState));
+            }
+        }
+
         // --- INITIALIZE APP ---
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await licenseReady; // status Pro diperiksa lebih dulu agar layar tidak sempat menampilkan fitur Pro secara keliru
+            await migrateSecrets();
             enforceTenMonthRollingTransactions();
             checkMonthlyAutoArchive();
             applyLicenseRestrictionsToUI();
@@ -4187,13 +4575,26 @@
                 }
             } else {
                 checkProPasswordLockOnBoot();
-                const trial = getTrialStatus();
-                if (!isProActive() && trial.isExpiringSoon) {
-                    showToast(`⚠️ Masa coba gratis sisa ${trial.daysLeft} hari! Aktivasi Pro agar katalog tetap aktif & Unlimited.`, 'warning');
+                refreshLicenseToken(true); // perbarui token lisensi diam-diam bila ada internet
+                const tier = getTierInfo();
+                if (tier.tier === 'trial' && tier.daysLeft <= 3) {
+                    showToast(`Coba Pro sisa ${tier.daysLeft} hari. Aktifkan Lisensi Pro agar fitur tidak terkunci.`, 'warning');
+                } else if (tier.tier === 'free' && tier.needsReconnect) {
+                    showToast('Lisensi Pro belum terverifikasi. Sambungkan internet sebentar. Data Anda aman.', 'warning');
+                } else if (tier.tier === 'free' && tier.graceActive && tier.graceDaysLeft <= 30) {
+                    showToast(`Katalog besar tayang ${tier.graceDaysLeft} hari lagi, lalu dipangkas jadi ${FREE_MAX_CATALOG} produk. Aktifkan Pro agar tetap tayang.`, 'warning');
                 }
                 if (isCustomerMode) {
                     applyCustomerModeLockState();
                 }
+                setTimeout(async () => {
+                    if (storeSettings.adminPin && await verifySecret('1234', storeSettings.adminPin)) {
+                        showToast('PIN Mode Pembeli masih 1234. Ganti di Pengaturan agar pembeli tidak bisa membuka kasir.', 'warning');
+                    } else if (!hasAppPassword() && !localStorage.getItem('agro_pw_hint_shown')) {
+                        try { localStorage.setItem('agro_pw_hint_shown', '1'); } catch (e) {}
+                        showToast('Tips: buat sandi aplikasi di Pengaturan agar data kasir aman bila HP dipinjam.', 'warning');
+                    }
+                }, 5000);
                 if (!alreadyInstalled) {
                     setTimeout(() => {
                         if (!isAppInstalledStandalone()) {
@@ -4204,6 +4605,22 @@
                 }
             }
         });
+
+        // Pemantau status lisensi: layar ikut berubah saat Coba Pro / token habis, dan token diperbarui saat internet kembali
+        if (!isPublicCatalogLink) {
+            setInterval(() => {
+                touchLastSeen();
+                if (lastProState !== null && isProActive() !== lastProState) refreshLicenseUI();
+            }, 60000);
+            window.addEventListener('online', () => { refreshLicenseToken(false); });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    touchLastSeen();
+                    if (lastProState !== null && isProActive() !== lastProState) refreshLicenseUI();
+                    refreshLicenseToken(false);
+                }
+            });
+        }
     </script>
 </body>
 </html>
