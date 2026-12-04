@@ -1,6 +1,6 @@
 // ARGO POS - Service Worker (offline-first untuk petani dengan sinyal lemah)
 // Naikkan angka versi ini setiap kali daftar file / strategi di bawah berubah.
-const CACHE_NAME = 'argo-pos-v11';
+const CACHE_NAME = 'argo-pos-v12';
 
 // File milik aplikasi sendiri
 const CORE_ASSETS = [

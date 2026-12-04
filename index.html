@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#27874f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="ARGO POS">
@@ -52,6 +53,12 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         html, body { max-width: 100vw; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        :focus-visible { outline: 2px solid #27874f; outline-offset: 2px; }
+        button, select, input, label { touch-action: manipulation; }
+        #mobile-floating-cart-bar { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
         @media print {
             body * { visibility: hidden; }
             #receipt-printable, #receipt-printable * { visibility: visible; }
@@ -62,7 +69,14 @@
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-agro-200 selection:text-agro-900 flex flex-col min-h-[100dvh]">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-24 lg:bottom-auto left-4 right-4 lg:top-4 lg:left-auto lg:right-5 lg:max-w-sm z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Banner status koneksi & pembaruan aplikasi -->
+    <div id="offline-banner" role="status" class="hidden fixed top-0 inset-x-0 z-[55] bg-amber-500 text-amber-950 text-[11px] font-bold text-center py-1 px-3" style="padding-top:max(0.25rem, env(safe-area-inset-top))">Mode offline: kasir tetap bisa dipakai, data tersimpan di HP ini.</div>
+    <div id="update-banner" class="hidden fixed bottom-24 lg:bottom-4 left-4 right-4 lg:left-auto lg:right-5 lg:max-w-xs z-[56] bg-slate-900 text-white rounded-2xl shadow-xl px-4 py-3 text-xs flex items-center justify-between gap-3">
+        <span class="font-semibold">Versi baru aplikasi tersedia.</span>
+        <button type="button" onclick="applyAppUpdate()" class="px-3 py-1.5 rounded-lg bg-agro-500 hover:bg-agro-400 text-white font-bold shrink-0">Muat ulang</button>
+    </div>
 
     <!-- PWA AUTO INSTALL POP-UP (Muncul jika belum diinstal, otomatis hilang setelah diinstal) -->
     <div id="pwa-install-popup" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
@@ -531,6 +545,10 @@
                     </table>
                 </div>
             </div>
+            <details class="bg-white rounded-2xl border border-slate-200 p-3.5">
+                <summary class="cursor-pointer text-xs font-bold text-slate-700">Riwayat Perubahan Stok (30 terakhir)</summary>
+                <div id="stock-log-list" class="mt-2.5 space-y-1.5"></div>
+            </details>
         </div>
 
         <!-- ========================================== -->
@@ -610,6 +628,10 @@
                         <i class="ph-bold ph-receipt text-agro-600"></i> Riwayat Penjualan Periode Ini
                     </h3>
                     <div id="history-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <details id="void-archive-box" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5">
+                        <summary id="void-archive-summary" class="cursor-pointer text-xs font-bold text-rose-600"></summary>
+                        <div id="void-archive-list" class="mt-2.5 space-y-1.5"></div>
+                    </details>
                 </div>
 
                 <div class="space-y-3">
@@ -810,7 +832,7 @@
                     <div class="sm:col-span-2 space-y-2">
                         <label class="block text-xs font-bold text-slate-700">Foto Produk (Upload dari HP / URL)</label>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
-                            <img id="prod-image-preview" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80" alt="Preview Foto" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                            <img id="prod-image-preview" src="data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%23e1f6e8%27/%3E%3Cpath d=%27M50 74V48M50 48C50 36 42 30 30 30c0 12 8 18 20 18zM50 52c0-10 7-16 18-16 0 11-7 16-18 16z%27 fill=%27%2338a765%27 stroke=%27%2327874f%27 stroke-width=%273%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" alt="Preview Foto" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
                             <div class="flex-1 space-y-1.5">
                                 <div class="flex flex-wrap gap-2">
                                     <label for="prod-image-file" class="cursor-pointer px-3 py-1.5 rounded-lg bg-agro-600 hover:bg-agro-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
@@ -1103,6 +1125,41 @@
         </div>
     </div>
 
+    <div id="stock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="p-4 bg-agro-700 text-white flex justify-between items-center">
+                <div class="min-w-0">
+                    <h3 class="font-display font-bold text-base">Atur Stok</h3>
+                    <p id="stock-modal-name" class="text-[11px] text-agro-100 truncate"></p>
+                </div>
+                <button type="button" onclick="closeModal('stock-modal')" class="text-white/80 hover:text-white p-1" aria-label="Tutup"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <form onsubmit="saveStockAdjust(event)" class="p-4 space-y-3.5">
+                <div>
+                    <label for="stock-type" class="block text-[11px] font-bold text-slate-700 mb-1">Jenis perubahan</label>
+                    <select id="stock-type" onchange="updateStockModalHint()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        <option value="masuk">Stok masuk (tambah)</option>
+                        <option value="rusak">Rusak / mati / hilang (kurangi + catat rugi)</option>
+                        <option value="opname">Hitung ulang (stok sebenarnya)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="stock-qty-label" for="stock-qty" class="block text-[11px] font-bold text-slate-700 mb-1">Jumlah</label>
+                    <input type="number" id="stock-qty" min="0" step="any" inputmode="decimal" oninput="updateStockModalHint()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
+                    <p id="stock-hint" class="text-[11px] text-slate-500 mt-1.5"></p>
+                </div>
+                <div>
+                    <label for="stock-note" class="block text-[11px] font-bold text-slate-700 mb-1">Catatan (opsional)</label>
+                    <input type="text" id="stock-note" maxlength="120" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('stock-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-bold text-xs shadow-sm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="void-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden p-5 space-y-4">
             <div class="flex items-center gap-3 text-rose-600">
@@ -1110,14 +1167,18 @@
                     <i class="ph-bold ph-warning-circle"></i>
                 </div>
                 <div>
-                    <h3 class="font-display font-bold text-base text-slate-900">Hapus Transaksi?</h3>
+                    <h3 class="font-display font-bold text-base text-slate-900">Batalkan Transaksi?</h3>
                     <p class="text-xs text-slate-500" id="void-trx-label">TRX-000000</p>
                 </div>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">Transaksi akan dihapus dari laporan omzet & laba/rugi, dan <strong>stok seluruh produk otomatis dikembalikan</strong> ke inventaris.</p>
+            <p class="text-xs text-slate-600 leading-relaxed">Transaksi dikeluarkan dari laporan omzet & laba/rugi, dan <strong>stok seluruh produk otomatis dikembalikan</strong>. Catatannya tetap disimpan di arsip <strong>Transaksi Dibatalkan</strong> sebagai jejak.</p>
+            <div>
+                <label for="void-reason" class="block text-[11px] font-bold text-slate-700 mb-1">Alasan (opsional)</label>
+                <input type="text" id="void-reason" maxlength="120" placeholder="Contoh: salah input / pembeli batal" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('void-modal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Batal</button>
-                <button type="button" id="btn-confirm-void" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm">Ya, Hapus</button>
+                <button type="button" id="btn-confirm-void" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm">Ya, Batalkan</button>
             </div>
         </div>
     </div>
@@ -1359,6 +1420,13 @@
             return okScheme && !/["'<>\s]/.test(u) ? u : '';
         }
 
+        // Angka uang/stok dari luar: bukan angka, negatif, atau terlalu besar -> dibuat aman
+        function cleanMoney(v) {
+            const n = Number(v);
+            if (!isFinite(n) || n < 0) return 0;
+            return Math.min(n, 1e12);
+        }
+
         function sanitizeProducts(list) {
             return list.map(p => ({
                 id: cleanId(p.id),
@@ -1368,11 +1436,11 @@
                 unit: cleanText(p.unit),
                 desc: cleanText(p.desc),
                 image: cleanImg(p.image),
-                cost: Number(p.cost) || 0,
-                price: Number(p.price) || 0,
-                strikePrice: Number(p.strikePrice) || 0,
-                promoPrice: Number(p.promoPrice) || 0,
-                stock: Number(p.stock) || 0,
+                cost: cleanMoney(p.cost),
+                price: cleanMoney(p.price),
+                strikePrice: cleanMoney(p.strikePrice),
+                promoPrice: cleanMoney(p.promoPrice),
+                stock: cleanMoney(p.stock),
                 inCatalog: p.inCatalog !== false
             }));
         }
@@ -1775,6 +1843,9 @@
             }
         ];
 
+        // Gambar pengganti bila foto produk kosong / tidak termuat. Tersimpan di dalam aplikasi, jadi tetap tampil saat offline.
+        const PLACEHOLDER_IMG = "data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%23e1f6e8%27/%3E%3Cpath d=%27M50 74V48M50 48C50 36 42 30 30 30c0 12 8 18 20 18zM50 52c0-10 7-16 18-16 0 11-7 16-18 16z%27 fill=%27%2338a765%27 stroke=%27%2327874f%27 stroke-width=%273%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E";
+
         let storeSettings = safeLoadJSON('agro_settings', null) || { ...DEFAULT_SETTINGS };
         if (typeof storeSettings !== 'object' || Array.isArray(storeSettings)) storeSettings = { ...DEFAULT_SETTINGS };
         if (!Array.isArray(storeSettings.categories) || storeSettings.categories.length === 0) {
@@ -1789,6 +1860,13 @@
         if (!Array.isArray(transactions)) transactions = [];
         let expenses = safeLoadJSON('agro_expenses', []);
         if (!Array.isArray(expenses)) expenses = [];
+        // Arsip transaksi yang dibatalkan (tetap tersimpan untuk jejak audit, tidak ikut laporan) & riwayat perubahan stok
+        let voidedTransactions = safeLoadJSON('agro_voided', []);
+        if (!Array.isArray(voidedTransactions)) voidedTransactions = [];
+        let stockLog = safeLoadJSON('agro_stocklog', []);
+        if (!Array.isArray(stockLog)) stockLog = [];
+        // Data produk lama dibersihkan saat dimuat (nama berisi kode HTML, angka negatif, dsb.)
+        products = sanitizeProducts(products);
         let cart = [];
         let activeCategory = 'Semua';
         let filterPromoOnly = false;
@@ -1800,6 +1878,8 @@
         let isCustomerMode = localStorage.getItem('agro_customer_locked') === 'true';
         const urlParams = new URLSearchParams(window.location.search);
         const isPublicCatalogLink = urlParams.get('view') === 'katalog';
+        // Pembeli tidak boleh melihat produk contoh / data lokal: katalog diisi hanya dari server atau salinan terakhir
+        if (isPublicCatalogLink) products = [];
 
         if (isPublicCatalogLink) {
             if (urlParams.get('sn')) storeSettings.storeName = cleanText(urlParams.get('sn'));
@@ -1816,14 +1896,42 @@
         }
 
         function enforceTenMonthRollingTransactions() {
-            if (!Array.isArray(transactions) || transactions.length === 0) return;
             const currentMonthKey = getMonthKey(Date.now());
             const minAllowedMonthKey = currentMonthKey - 9; // Keeps 10 rolling months (Month 11 drops Month 1, Month 12 drops Month 2, etc.)
-            const beforeCount = transactions.length;
-            transactions = transactions.filter(t => getMonthKey(t.timestamp || Date.now()) >= minAllowedMonthKey);
-            if (transactions.length !== beforeCount && !isPublicCatalogLink) {
-                localStorage.setItem('agro_transactions', JSON.stringify(transactions));
+            const inWindow = (t) => getMonthKey((t && t.timestamp) || Date.now()) >= minAllowedMonthKey;
+            if (Array.isArray(transactions) && transactions.length > 0) {
+                const beforeCount = transactions.length;
+                transactions = transactions.filter(inWindow);
+                if (transactions.length !== beforeCount && !isPublicCatalogLink) {
+                    safeSetItem('agro_transactions', JSON.stringify(transactions));
+                }
             }
+            if (Array.isArray(voidedTransactions) && voidedTransactions.length > 0) voidedTransactions = voidedTransactions.filter(inWindow);
+            if (Array.isArray(stockLog) && stockLog.length > 1500) stockLog = stockLog.slice(0, 1500);
+        }
+
+        // ---- PENYIMPANAN AMAN ----
+        // Arsip bulanan hanyalah salinan tambahan: simpan 2 terbaru saja, sisanya dibuang agar memori HP tidak penuh
+        function pruneArchives(keep) {
+            try {
+                const keys = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.indexOf('agro_monthly_archive_') === 0) keys.push(k);
+                }
+                keys.sort().reverse().slice(keep).forEach(k => localStorage.removeItem(k));
+            } catch (e) {}
+        }
+        let storageWarnTs = 0;
+        function safeSetItem(key, value) {
+            try { localStorage.setItem(key, value); return true; } catch (e) {}
+            pruneArchives(0); // memori penuh: buang arsip tambahan dulu, lalu coba lagi
+            try { localStorage.setItem(key, value); return true; } catch (e2) {}
+            if (Date.now() - storageWarnTs > 30000) {
+                storageWarnTs = Date.now();
+                showToast('Memori HP penuh! Data terbaru BELUM tersimpan. Ekspor backup, lalu hapus foto/produk yang tidak dipakai.', 'error');
+            }
+            return false;
         }
 
         function checkMonthlyAutoArchive() {
@@ -1839,21 +1947,24 @@
                     transactions: transactions,
                     expenses: expenses
                 };
-                try {
-                    localStorage.setItem('agro_monthly_archive_' + lastArchivedYm, JSON.stringify(archiveSnapshot));
-                } catch (e) {}
+                safeSetItem('agro_monthly_archive_' + lastArchivedYm, JSON.stringify(archiveSnapshot));
+                pruneArchives(2);
             }
-            localStorage.setItem('agro_last_auto_archive_ym', ymKey);
+            safeSetItem('agro_last_auto_archive_ym', ymKey);
         }
 
+        // Urutan penulisan: data uang dulu (paling penting), baru produk (berisi foto, paling besar), terakhir pengaturan
         function saveState() {
             enforceTenMonthRollingTransactions();
-            if (!isPublicCatalogLink) {
-                localStorage.setItem('agro_settings', JSON.stringify(storeSettings));
-                localStorage.setItem('agro_products', JSON.stringify(products));
-                localStorage.setItem('agro_transactions', JSON.stringify(transactions));
-                localStorage.setItem('agro_expenses', JSON.stringify(expenses));
-            }
+            if (isPublicCatalogLink) return true;
+            let ok = true;
+            ok = safeSetItem('agro_transactions', JSON.stringify(transactions)) && ok;
+            ok = safeSetItem('agro_voided', JSON.stringify(voidedTransactions)) && ok;
+            ok = safeSetItem('agro_expenses', JSON.stringify(expenses)) && ok;
+            ok = safeSetItem('agro_stocklog', JSON.stringify(stockLog)) && ok;
+            ok = safeSetItem('agro_products', JSON.stringify(products)) && ok;
+            ok = safeSetItem('agro_settings', JSON.stringify(storeSettings)) && ok;
+            return ok;
         }
 
         // --- FORMATTERS & UTILITIES ---
@@ -1966,6 +2077,7 @@
 
             if (tabName === 'inventory') {
                 renderInventoryTable();
+                renderStockLog();
                 updateKPIs();
             } else if (tabName === 'finance') {
                 renderFinanceReport();
@@ -2483,6 +2595,8 @@
             if (newProducts) products = newProducts;
             if (Array.isArray(parsed.transactions)) transactions = deepCleanStrings(parsed.transactions);
             if (Array.isArray(parsed.expenses)) expenses = deepCleanStrings(parsed.expenses);
+            if (Array.isArray(parsed.voidedTransactions)) voidedTransactions = deepCleanStrings(parsed.voidedTransactions);
+            if (Array.isArray(parsed.stockLog)) stockLog = deepCleanStrings(parsed.stockLog);
             saveState();
             migrateSecrets(); // sandi lama (belum terenkripsi) di file backup lama ikut diamankan
             applyStoreSettingsToUI();
@@ -2521,7 +2635,9 @@
                             storeSettings,
                             products,
                             transactions,
-                            expenses
+                            expenses,
+                            voidedTransactions,
+                            stockLog
                         }
                     })
                 });
@@ -2647,7 +2763,7 @@
                 return;
             }
 
-            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=80';
+            const fallbackTreeImg = PLACEHOLDER_IMG;
             track.innerHTML = promoItems.map(p => {
                 const effPrice = getEffectivePrice(p);
                 const strikeVal = getStrikethroughPrice(p);
@@ -2800,7 +2916,7 @@
                 return;
             }
 
-            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=500&q=80';
+            const fallbackTreeImg = PLACEHOLDER_IMG;
             grid.innerHTML = filtered.map(p => {
                 const promo = hasActivePromo(p);
                 const effPrice = getEffectivePrice(p);
@@ -2860,7 +2976,7 @@
             if (!p) return;
             const effPrice = getEffectivePrice(p);
             const strikeVal = getStrikethroughPrice(p);
-            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=500&q=80';
+            const fallbackTreeImg = PLACEHOLDER_IMG;
             const imgSrc = p.image || fallbackTreeImg;
 
             document.getElementById('det-img').src = imgSrc;
@@ -2971,6 +3087,7 @@
             const btnWa = document.getElementById('btn-wa-order');
 
             if (cart.length === 0) {
+                if (!isPublicCatalogLink) safeSetItem('agro_cart_draft', '[]');
                 container.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-10 space-y-2">
                         <i class="ph ph-shopping-cart text-5xl text-slate-300"></i>
@@ -2985,6 +3102,7 @@
 
             btnCheckout.disabled = false;
             btnWa.disabled = false;
+            if (!isPublicCatalogLink) safeSetItem('agro_cart_draft', JSON.stringify(cart));
 
             container.innerHTML = cart.map(item => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2.5">
@@ -2993,9 +3111,9 @@
                         <p class="text-[11px] text-agro-700 font-semibold">${formatRupiah(item.price)} <span class="text-slate-400 font-normal">x ${item.qty}</span></p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 font-bold text-xs flex items-center justify-center transition">-</button>
-                        <span class="w-6 text-center font-bold text-xs text-slate-800">${item.qty}</span>
-                        <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-agro-50 hover:text-agro-700 font-bold text-xs flex items-center justify-center transition">+</button>
+                        <button onclick="updateCartQty('${item.id}', -1)" aria-label="Kurangi jumlah ${item.name}" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-600 font-bold text-xs flex items-center justify-center transition">-</button>
+                        <span class="w-7 text-center font-bold text-sm text-slate-800">${item.qty}</span>
+                        <button onclick="updateCartQty('${item.id}', 1)" aria-label="Tambah jumlah ${item.name}" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-agro-50 hover:text-agro-700 font-bold text-xs flex items-center justify-center transition">+</button>
                     </div>
                 </div>
             `).join('');
@@ -3005,7 +3123,8 @@
 
         function updateCartTotals() {
             const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            const discount = isProActive() ? Math.max(0, Number(document.getElementById('discount-input').value || 0)) : 0;
+            const rawDiscount = isProActive() ? Math.max(0, Number(document.getElementById('discount-input').value || 0)) : 0;
+            const discount = Math.min(isFinite(rawDiscount) ? rawDiscount : 0, subtotal); // diskon tidak boleh melebihi total belanja
             const grandTotal = Math.max(0, subtotal - discount);
 
             document.getElementById('summary-subtotal').textContent = formatRupiah(subtotal);
@@ -3137,7 +3256,31 @@
             } catch (e) {}
         }
 
+        // ID struk: TRX-TTBBHH-XXXX (tanggal + 4 karakter acak), dijamin belum pernah dipakai (termasuk yang dibatalkan)
+        function newTransactionId() {
+            const d = new Date();
+            const ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+            const used = new Set(transactions.concat(voidedTransactions).map(t => t && t.id));
+            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            for (let i = 0; i < 200; i++) {
+                let rnd = '';
+                const buf = new Uint8Array(4);
+                if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf); else for (let k = 0; k < 4; k++) buf[k] = Math.floor(Math.random() * 256);
+                for (let k = 0; k < 4; k++) rnd += alphabet[buf[k] % alphabet.length];
+                const id = `TRX-${ymd}-${rnd}`;
+                if (!used.has(id)) return id;
+            }
+            return `TRX-${ymd}-${Date.now().toString(36).toUpperCase()}`;
+        }
+
+        let isFinalizing = false;
         function finalizeTransaction() {
+            if (isFinalizing || cart.length === 0) return; // cegah ketukan ganda membuat transaksi kosong
+            isFinalizing = true;
+            try { finalizeTransactionCore(); } finally { isFinalizing = false; }
+        }
+
+        function finalizeTransactionCore() {
             for (const item of cart) {
                 const prod = products.find(p => p.id === item.id);
                 if (!prod || prod.stock < item.qty) {
@@ -3156,8 +3299,8 @@
             }
 
             const change = Math.max(0, paid - grandTotal);
-            const customer = document.getElementById('customer-name').value.trim() || 'Umum';
-            const customerPhone = document.getElementById('customer-wa').value.trim();
+            const customer = cleanText(document.getElementById('customer-name').value.trim()).slice(0, 60) || 'Umum';
+            const customerPhone = cleanText(document.getElementById('customer-wa').value.trim()).slice(0, 40);
             const totalCost = cart.reduce((sum, item) => sum + (item.cost * item.qty), 0);
 
             cart.forEach(item => {
@@ -3169,7 +3312,7 @@
 
             const now = new Date();
             const trx = {
-                id: 'TRX-' + String(now.getTime()).slice(-6),
+                id: newTransactionId(),
                 timestamp: now.getTime(),
                 dateStr: now.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
                 customer,
@@ -3185,7 +3328,7 @@
             };
 
             transactions.unshift(trx);
-            saveState();
+            const savedOk = saveState();
             pushTransactionToPersonalSheets(trx);
 
             closeModal('checkout-modal');
@@ -3201,7 +3344,13 @@
             renderCategoryFilters();
             updateKPIs();
             showReceipt(trx);
-            showToast('Transaksi berhasil disimpan!');
+            if (savedOk) showToast('Transaksi berhasil disimpan!');
+            else showToast('Transaksi selesai, tetapi GAGAL tersimpan di HP (memori penuh). Segera ekspor backup!', 'error');
+        }
+
+        function showReceiptById(trxId) {
+            const trx = transactions.find(t => t.id === trxId) || voidedTransactions.find(t => t.id === trxId);
+            if (trx) showReceipt(trx);
         }
 
         function showReceipt(trx) {
@@ -3293,7 +3442,7 @@
             const tbody = document.getElementById('inventory-table-body');
             const keyword = (document.getElementById('inv-search').value || '').toLowerCase().trim();
             const list = products.filter(p => !keyword || p.name.toLowerCase().includes(keyword) || p.sku.toLowerCase().includes(keyword));
-            const fallbackTreeImg = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80';
+            const fallbackTreeImg = PLACEHOLDER_IMG;
 
             tbody.innerHTML = list.map(p => {
                 const isLow = p.stock <= 5;
@@ -3324,8 +3473,9 @@
                     </td>
                     <td class="py-3 px-3 text-center">
                         <div class="inline-flex items-center gap-1">
-                            <button onclick="adjustStock('${p.id}', 5)" class="px-2 py-1 rounded-md bg-agro-50 hover:bg-agro-100 text-agro-700 font-bold text-[11px] border border-agro-200 transition">+5</button>
-                            <button onclick="adjustStock('${p.id}', 10)" class="px-2 py-1 rounded-md bg-agro-50 hover:bg-agro-100 text-agro-700 font-bold text-[11px] border border-agro-200 transition">+10</button>
+                            <button onclick="adjustStock('${p.id}', 5)" class="px-2.5 py-1.5 rounded-md bg-agro-50 hover:bg-agro-100 text-agro-700 font-bold text-[11px] border border-agro-200 transition" aria-label="Tambah 5 stok">+5</button>
+                            <button onclick="adjustStock('${p.id}', 10)" class="px-2.5 py-1.5 rounded-md bg-agro-50 hover:bg-agro-100 text-agro-700 font-bold text-[11px] border border-agro-200 transition" aria-label="Tambah 10 stok">+10</button>
+                            <button onclick="openStockModal('${p.id}')" class="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] border border-slate-200 transition" aria-label="Atur stok">Atur</button>
                         </div>
                     </td>
                     <td class="py-3 px-3.5 text-right">
@@ -3342,15 +3492,151 @@
             }).join('');
         }
 
+        // Catatan semua perubahan stok (masuk, rusak/mati, hitung ulang, pembatalan) untuk jejak audit
+        function logStockChange(prod, type, qty, before, after, note) {
+            const now = new Date();
+            stockLog.unshift({
+                id: 'STK-' + now.getTime().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(),
+                timestamp: now.getTime(),
+                dateStr: now.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                productId: prod.id,
+                name: prod.name,
+                type,
+                qty,
+                before,
+                after,
+                note: cleanText(note || '').slice(0, 120)
+            });
+            if (stockLog.length > 1500) stockLog.length = 1500;
+        }
+
         function adjustStock(productId, amount) {
             const p = products.find(item => item.id === productId);
-            if (!p) return;
-            p.stock = Number(p.stock) + amount;
+            if (!p || !(amount > 0)) return;
+            const before = Number(p.stock);
+            p.stock = before + amount;
+            logStockChange(p, 'masuk', amount, before, p.stock, 'Stok masuk cepat');
             saveState();
             renderInventoryTable();
             renderCatalog();
             updateKPIs();
+            renderStockLog();
             showToast(`Stok ${p.name} ditambah +${amount} (${p.stock})`);
+        }
+
+        let stockModalProductId = '';
+        function openStockModal(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+            stockModalProductId = productId;
+            document.getElementById('stock-modal-name').textContent = `${p.name} • stok sekarang ${p.stock} ${p.unit || ''}`;
+            document.getElementById('stock-type').value = 'masuk';
+            document.getElementById('stock-qty').value = '';
+            document.getElementById('stock-note').value = '';
+            updateStockModalHint();
+            document.getElementById('stock-modal').classList.remove('hidden');
+        }
+
+        function updateStockModalHint() {
+            const p = products.find(item => item.id === stockModalProductId);
+            if (!p) return;
+            const type = document.getElementById('stock-type').value;
+            const qty = Number(document.getElementById('stock-qty').value || 0);
+            const label = document.getElementById('stock-qty-label');
+            const hint = document.getElementById('stock-hint');
+            if (type === 'masuk') {
+                label.textContent = 'Jumlah stok masuk (belanja / panen / pembibitan)';
+                hint.textContent = qty > 0 ? `Stok menjadi ${Number(p.stock) + qty}.` : 'Menambah stok. Tidak dicatat sebagai biaya (modal sudah dihitung saat barang terjual).';
+            } else if (type === 'rusak') {
+                label.textContent = 'Jumlah rusak / mati / hilang';
+                hint.textContent = qty > 0 ? `Stok menjadi ${Math.max(0, Number(p.stock) - qty)}. Kerugian ${formatRupiah(qty * Number(p.cost || 0))} (modal x jumlah) dicatat otomatis di Laporan.` : 'Mengurangi stok dan mencatat kerugian sebesar harga modal x jumlah.';
+            } else {
+                label.textContent = 'Stok sebenarnya setelah dihitung ulang';
+                hint.textContent = document.getElementById('stock-qty').value !== '' ? `Stok diganti dari ${p.stock} menjadi ${qty}. Tidak dicatat sebagai biaya.` : 'Dipakai bila hitungan fisik berbeda dengan catatan.';
+            }
+        }
+
+        function saveStockAdjust(event) {
+            event.preventDefault();
+            const p = products.find(item => item.id === stockModalProductId);
+            if (!p) return;
+            const type = document.getElementById('stock-type').value;
+            const raw = document.getElementById('stock-qty').value;
+            const qty = Number(raw);
+            const note = document.getElementById('stock-note').value.trim();
+            if (raw === '' || !isFinite(qty) || qty < 0 || (type !== 'opname' && qty <= 0)) {
+                showToast('Isi jumlah dengan angka yang benar.', 'warning');
+                return;
+            }
+            const before = Number(p.stock);
+            if (type === 'masuk') {
+                p.stock = before + qty;
+                logStockChange(p, 'masuk', qty, before, p.stock, note || 'Stok masuk');
+                showToast(`Stok ${p.name} +${qty} (jadi ${p.stock})`);
+            } else if (type === 'rusak') {
+                if (qty > before) {
+                    showToast(`Jumlah rusak (${qty}) lebih besar dari stok (${before}).`, 'error');
+                    return;
+                }
+                p.stock = before - qty;
+                logStockChange(p, 'rusak', -qty, before, p.stock, note || 'Rusak / mati / hilang');
+                const loss = Math.round(qty * Number(p.cost || 0));
+                if (loss > 0) {
+                    const now = new Date();
+                    expenses.unshift({
+                        id: 'EXP-' + now.getTime() + '-' + Math.floor(Math.random() * 1000),
+                        timestamp: now.getTime(),
+                        dateStr: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+                        title: cleanText(`Rusak/mati: ${p.name} x${qty}`).slice(0, 100),
+                        category: 'Kerugian Bibit Rusak',
+                        amount: loss
+                    });
+                }
+                showToast(`Stok ${p.name} -${qty}. Kerugian ${formatRupiah(loss)} dicatat.`, 'warning');
+            } else {
+                p.stock = qty;
+                logStockChange(p, 'opname', qty - before, before, qty, note || 'Hitung ulang stok');
+                showToast(`Stok ${p.name} diperbarui menjadi ${qty}.`);
+            }
+            saveState();
+            closeModal('stock-modal');
+            renderInventoryTable();
+            renderCatalog();
+            updateKPIs();
+            renderStockLog();
+            renderFinanceReport();
+        }
+
+        function renderStockLog() {
+            const box = document.getElementById('stock-log-list');
+            if (!box) return;
+            const labels = { masuk: 'Masuk', rusak: 'Rusak/Mati', opname: 'Hitung ulang', batal: 'Batal transaksi' };
+            box.innerHTML = '';
+            if (stockLog.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'text-center text-xs text-slate-400 py-4';
+                empty.textContent = 'Belum ada perubahan stok yang dicatat.';
+                box.appendChild(empty);
+                return;
+            }
+            stockLog.slice(0, 30).forEach(s => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5';
+                const left = document.createElement('div');
+                left.className = 'min-w-0';
+                const nameEl = document.createElement('span');
+                nameEl.className = 'block font-bold text-slate-700 truncate';
+                nameEl.textContent = s.name;
+                const meta = document.createElement('span');
+                meta.className = 'block text-[10px] text-slate-400 truncate';
+                meta.textContent = `${labels[s.type] || s.type} • ${s.dateStr}${s.note ? ' • ' + s.note : ''}`;
+                left.appendChild(nameEl); left.appendChild(meta);
+                const q = document.createElement('span');
+                q.className = 'font-extrabold shrink-0 ' + (s.qty < 0 ? 'text-rose-600' : 'text-agro-700');
+                q.textContent = `${s.qty > 0 ? '+' : ''}${s.qty} (${s.after})`;
+                row.appendChild(left); row.appendChild(q);
+                box.appendChild(row);
+            });
         }
 
         function populateProductCategorySelect(selectedCat = '') {
@@ -3387,7 +3673,7 @@
 
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
-            const defaultPreview = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80';
+            const defaultPreview = PLACEHOLDER_IMG;
             document.getElementById('prod-image-preview').src = defaultPreview;
 
             if (productId) {
@@ -3488,7 +3774,7 @@
         function clearProductImage() {
             document.getElementById('prod-image').value = '';
             document.getElementById('prod-image-file').value = '';
-            document.getElementById('prod-image-preview').src = 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=200&q=80';
+            document.getElementById('prod-image-preview').src = PLACEHOLDER_IMG;
         }
 
         function saveProduct(event) {
@@ -3506,10 +3792,31 @@
                 return;
             }
 
-            const rawSku = document.getElementById('prod-sku').value.trim().toUpperCase();
+            const rawName = cleanText(document.getElementById('prod-name').value.trim()).slice(0, 100);
+            const rawSku = cleanText(document.getElementById('prod-sku').value.trim().toUpperCase()).slice(0, 40);
             const normalPriceVal = Number(document.getElementById('prod-price').value || 0);
             const strikePriceVal = Number(document.getElementById('prod-strike-price').value || 0);
             const promoPriceVal = Number(document.getElementById('prod-promo-price').value || 0);
+            const costVal = Number(document.getElementById('prod-cost').value || 0);
+            const stockVal = Number(document.getElementById('prod-stock').value || 0);
+
+            if (!rawName) {
+                showToast('Nama produk wajib diisi.', 'warning');
+                return;
+            }
+            const numbers = [normalPriceVal, strikePriceVal, promoPriceVal, costVal, stockVal];
+            if (numbers.some(n => !isFinite(n) || n < 0 || n > 1e12)) {
+                showToast('Harga, modal, dan stok tidak boleh negatif atau terlalu besar.', 'warning');
+                return;
+            }
+            if (normalPriceVal <= 0) {
+                showToast('Harga normal harus lebih dari 0.', 'warning');
+                return;
+            }
+            if (rawSku && products.some(p => p.id !== id && String(p.sku || '').toUpperCase() === rawSku)) {
+                showToast(`Kode SKU "${rawSku}" sudah dipakai produk lain. Gunakan kode berbeda.`, 'error');
+                return;
+            }
 
             if (promoPriceVal > 0 && promoPriceVal >= normalPriceVal) {
                 showToast('Harga Flash Sale harus lebih murah (di bawah) Harga Normal!', 'warning');
@@ -3518,26 +3825,31 @@
 
             const data = {
                 id: id || 'p-' + Date.now(),
-                name: document.getElementById('prod-name').value.trim(),
+                name: rawName,
                 sku: rawSku || generateAutoSku(),
-                category: document.getElementById('prod-category').value,
-                cost: Number(document.getElementById('prod-cost').value || 0),
+                category: cleanText(document.getElementById('prod-category').value),
+                cost: costVal,
                 price: normalPriceVal,
                 strikePrice: strikePriceVal,
                 promoPrice: promoPriceVal,
-                stock: Number(document.getElementById('prod-stock').value || 0),
-                unit: document.getElementById('prod-unit').value,
-                image: document.getElementById('prod-image').value.trim(),
-                desc: document.getElementById('prod-desc').value.trim(),
+                stock: stockVal,
+                unit: cleanText(document.getElementById('prod-unit').value),
+                image: cleanImg(document.getElementById('prod-image').value.trim()),
+                desc: cleanText(document.getElementById('prod-desc').value.trim()).slice(0, 600),
                 inCatalog: wantCatalog
             };
 
             if (id) {
                 const idx = products.findIndex(p => p.id === id);
-                if (idx !== -1) products[idx] = data;
+                if (idx !== -1) {
+                    const oldStock = Number(products[idx].stock);
+                    if (oldStock !== data.stock) logStockChange(data, 'opname', data.stock - oldStock, oldStock, data.stock, 'Diubah lewat form produk');
+                    products[idx] = data;
+                }
                 showToast('Perubahan produk disimpan!');
             } else {
                 products.unshift(data);
+                if (data.stock > 0) logStockChange(data, 'masuk', data.stock, 0, data.stock, 'Stok awal produk baru');
                 showToast('Produk baru ditambahkan ke katalog!');
             }
 
@@ -3652,12 +3964,44 @@
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
                             <span class="font-display font-extrabold text-sm text-slate-900">${formatRupiah(t.total)}</span>
                             <div class="flex items-center gap-1">
-                                <button onclick='showReceipt(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-agro-50 text-slate-700 hover:text-agro-700 font-bold text-[11px] transition">Struk</button>
-                                <button onclick="openVoidModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition">Hapus</button>
+                                <button onclick="showReceiptById('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-agro-50 text-slate-700 hover:text-agro-700 font-bold text-[11px] transition">Struk</button>
+                                <button onclick="openVoidModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] transition">Batalkan</button>
                             </div>
                         </div>
                     </div>
                 `).join('');
+            }
+
+            const filteredVoid = voidedTransactions.filter(t => isTimestampInPeriod(t.timestamp, currentFinancePeriod));
+            const voidBox = document.getElementById('void-archive-box');
+            if (voidBox) {
+                if (filteredVoid.length === 0) {
+                    voidBox.classList.add('hidden');
+                } else {
+                    voidBox.classList.remove('hidden');
+                    const voidTotal = filteredVoid.reduce((s, t) => s + Number(t.total || 0), 0);
+                    document.getElementById('void-archive-summary').textContent = `${filteredVoid.length} transaksi dibatalkan (${formatRupiah(voidTotal)}) — tidak dihitung di laporan`;
+                    const listEl = document.getElementById('void-archive-list');
+                    listEl.innerHTML = '';
+                    filteredVoid.forEach(t => {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5';
+                        const left = document.createElement('div');
+                        left.className = 'min-w-0';
+                        const idEl = document.createElement('span');
+                        idEl.className = 'font-mono font-bold text-slate-600';
+                        idEl.textContent = t.id;
+                        const note = document.createElement('span');
+                        note.className = 'block text-[10px] text-slate-400 truncate';
+                        note.textContent = (t.voidReason ? t.voidReason + ' • ' : '') + (t.dateStr || '');
+                        left.appendChild(idEl); left.appendChild(note);
+                        const amt = document.createElement('span');
+                        amt.className = 'font-bold text-slate-500 line-through shrink-0';
+                        amt.textContent = formatRupiah(t.total);
+                        row.appendChild(left); row.appendChild(amt);
+                        listEl.appendChild(row);
+                    });
+                }
             }
 
             const expList = document.getElementById('expense-list');
@@ -3761,14 +4105,21 @@
 
         function saveExpense(event) {
             event.preventDefault();
-            const title = document.getElementById('exp-title').value.trim();
-            const category = document.getElementById('exp-category').value;
+            const title = cleanText(document.getElementById('exp-title').value.trim()).slice(0, 100);
+            const category = cleanText(document.getElementById('exp-category').value);
             const amount = Number(document.getElementById('exp-amount').value || 0);
-            if (!title || amount <= 0) return;
+            if (!title) {
+                showToast('Isi keterangan pengeluaran.', 'warning');
+                return;
+            }
+            if (!isFinite(amount) || amount <= 0 || amount > 1e12) {
+                showToast('Nominal harus angka lebih dari 0.', 'warning');
+                return;
+            }
 
             const now = new Date();
             expenses.unshift({
-                id: 'EXP-' + now.getTime(),
+                id: 'EXP-' + now.getTime() + '-' + Math.floor(Math.random() * 1000),
                 timestamp: now.getTime(),
                 dateStr: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
                 title,
@@ -3786,6 +4137,7 @@
             const trx = transactions.find(t => t.id === trxId);
             if (!trx) return;
             document.getElementById('void-trx-label').textContent = `${trx.id} • ${formatRupiah(trx.total)}`;
+            document.getElementById('void-reason').value = '';
             document.getElementById('btn-confirm-void').onclick = () => executeVoidTransaction(trxId);
             document.getElementById('void-modal').classList.remove('hidden');
         }
@@ -3794,11 +4146,17 @@
             const idx = transactions.findIndex(t => t.id === trxId);
             if (idx === -1) return;
             const trx = transactions.splice(idx, 1)[0];
+            const reasonEl = document.getElementById('void-reason');
+            trx.voidedAt = Date.now();
+            trx.voidReason = cleanText(((reasonEl && reasonEl.value) || '').trim()).slice(0, 120);
+            voidedTransactions.unshift(trx); // arsip: tidak dihapus permanen
 
             trx.items.forEach(item => {
                 const prod = products.find(p => p.id === item.id);
                 if (prod) {
-                    prod.stock = Number(prod.stock) + Number(item.qty);
+                    const before = Number(prod.stock);
+                    prod.stock = before + Number(item.qty);
+                    logStockChange(prod, 'batal', Number(item.qty), before, prod.stock, `Batal ${trx.id}`);
                 }
             });
 
@@ -3880,7 +4238,7 @@
 
         function addNewCategory() {
             const input = document.getElementById('new-category-name');
-            const name = input.value.trim();
+            const name = cleanText(input.value.trim()).slice(0, 40);
             if (!name) return;
             if (storeSettings.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
                 showToast('Kategori tersebut sudah ada!', 'warning');
@@ -3912,7 +4270,7 @@
 
         function addNewUnit() {
             const input = document.getElementById('new-unit-name');
-            const name = input.value.trim();
+            const name = cleanText(input.value.trim()).slice(0, 30);
             if (!name) return;
             if (storeSettings.units.some(u => u.toLowerCase() === name.toLowerCase())) {
                 showToast('Satuan tersebut sudah ada!', 'warning');
@@ -3989,12 +4347,12 @@
             event.preventDefault();
             const fsActive = document.getElementById('set-fs-active').checked;
             const hrs = Math.max(1, Number(document.getElementById('set-fs-hours').value || 3));
-            storeSettings.storeName = document.getElementById('set-store-name').value.trim();
-            storeSettings.phone = document.getElementById('set-store-phone').value.trim();
-            storeSettings.tagline = document.getElementById('set-store-tagline').value.trim();
-            storeSettings.address = document.getElementById('set-store-address').value.trim();
-            storeSettings.bankInfo = document.getElementById('set-bank-info').value.trim();
-            storeSettings.receiptFooter = document.getElementById('set-receipt-footer').value.trim();
+            storeSettings.storeName = cleanText(document.getElementById('set-store-name').value.trim()).slice(0, 60);
+            storeSettings.phone = cleanText(document.getElementById('set-store-phone').value.trim()).slice(0, 30);
+            storeSettings.tagline = cleanText(document.getElementById('set-store-tagline').value.trim()).slice(0, 100);
+            storeSettings.address = cleanText(document.getElementById('set-store-address').value.trim()).slice(0, 200);
+            storeSettings.bankInfo = cleanText(document.getElementById('set-bank-info').value.trim()).slice(0, 200);
+            storeSettings.receiptFooter = cleanText(document.getElementById('set-receipt-footer').value.trim()).slice(0, 150);
             const newPin = document.getElementById('set-admin-pin').value.trim();
             if (newPin) {
                 if (!/^\d{4,6}$/.test(newPin)) {
@@ -4043,11 +4401,15 @@
         // --- BACKUP & RESTORE JSON ---
         function exportBackupData() {
             const payload = {
+                app: 'ARGO POS',
+                version: 4,
                 exportedAt: new Date().toISOString(),
                 storeSettings,
                 products,
                 transactions,
-                expenses
+                expenses,
+                voidedTransactions,
+                stockLog
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -4055,8 +4417,9 @@
             a.href = url;
             a.download = `backup-agromaster-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
-            URL.revokeObjectURL(url);
-            showToast('File backup berhasil diunduh!');
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            safeSetItem('agro_last_backup_ts', String(Date.now()));
+            showToast('File backup berhasil diunduh! Simpan di tempat aman (Google Drive / WhatsApp ke diri sendiri).');
         }
 
         function importBackupData(event) {
@@ -4240,30 +4603,82 @@
             document.getElementById('customer-wa').placeholder = 'Alamat / Catatan Kirim';
         }
 
+        // Tampilan pembeli: pesan di tengah daftar produk (memuat / gagal + tombol coba lagi)
+        function showPublicCatalogMessage(title, detail, canRetry) {
+            const grid = document.getElementById('catalog-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'col-span-full py-14 text-center text-slate-500 space-y-2';
+            const t1 = document.createElement('p'); t1.className = 'font-semibold text-sm text-slate-700'; t1.textContent = title;
+            const t2 = document.createElement('p'); t2.className = 'text-xs'; t2.textContent = detail;
+            box.appendChild(t1); box.appendChild(t2);
+            if (canRetry) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mt-2 px-4 py-2 rounded-xl bg-agro-600 hover:bg-agro-700 text-white font-bold text-xs';
+                btn.textContent = 'Coba Lagi';
+                btn.onclick = () => loadRemotePublicCatalog(urlParams.get('toko'));
+                box.appendChild(btn);
+            }
+            grid.appendChild(box);
+        }
+
+        function applyPublicCatalogData(data, savedAt) {
+            if (data.storeSettings && typeof data.storeSettings === 'object') {
+                storeSettings = { ...storeSettings, ...sanitizeRemoteSettings(data.storeSettings) };
+            }
+            products = Array.isArray(data.products) ? sanitizeProducts(data.products) : [];
+            applyStoreSettingsToUI();
+            renderCategoryFilters();
+            if (products.length === 0) {
+                showPublicCatalogMessage('Katalog belum berisi produk', 'Penjual belum menambahkan produk ke katalog online.', false);
+            } else {
+                renderCatalog();
+            }
+            if (savedAt) {
+                showToast('Menampilkan katalog tersimpan (' + new Date(savedAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + '). Sambungkan internet untuk data terbaru.', 'warning');
+            }
+        }
+
         async function loadRemotePublicCatalog(tokoId) {
-            if (!LICENSE_SERVER_URL) return;
+            const cacheKey = 'agro_pubcache_' + cleanId(tokoId);
+            if (!LICENSE_SERVER_URL || !tokoId) {
+                showPublicCatalogMessage('Tautan katalog tidak lengkap', 'Minta penjual mengirim ulang tautan katalognya.', false);
+                return;
+            }
+            showPublicCatalogMessage('Memuat katalog...', 'Mohon tunggu sebentar.', false);
+            let cached = null;
+            try { cached = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
             try {
                 const resp = await fetch(`${LICENSE_SERVER_URL}?action=getCatalog&toko=${encodeURIComponent(tokoId)}`);
                 const data = await resp.json();
                 if (data.success) {
-                    if (data.storeSettings && typeof data.storeSettings === 'object') {
-                        storeSettings = { ...storeSettings, ...sanitizeRemoteSettings(data.storeSettings) };
-                    }
-                    if (Array.isArray(data.products) && data.products.length > 0) {
-                        products = sanitizeProducts(data.products);
-                    }
-                    applyStoreSettingsToUI();
-                    renderCategoryFilters();
-                    renderCatalog();
-                } else if (data.message) {
-                    showToast(data.message, 'warning');
+                    applyPublicCatalogData(data, 0);
+                    safeSetItem(cacheKey, JSON.stringify({ savedAt: Date.now(), storeSettings: data.storeSettings, products: data.products }));
+                } else {
+                    showPublicCatalogMessage('Katalog tidak ditemukan', data.message || 'Periksa kembali tautan dari penjual.', true);
                 }
-            } catch (e) {}
+            } catch (e) {
+                if (cached && Array.isArray(cached.products) && cached.products.length > 0) {
+                    applyPublicCatalogData(cached, cached.savedAt);
+                } else {
+                    showPublicCatalogMessage('Tidak bisa terhubung', 'Periksa sinyal internet Anda lalu coba lagi.', true);
+                }
+            }
         }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if (!container) return;
+            const msgText = String(message);
+            // Satu pesan yang sama tidak ditumpuk, dan paling banyak 2 pesan tampil sekaligus (tidak menutupi menu)
+            const dup = Array.from(container.children).find(el => el.textContent.trim() === msgText.trim());
+            if (dup) return;
+            while (container.children.length >= 2) {
+                const evict = Array.from(container.children).find(el => !el.dataset.err) || container.firstElementChild; // pesan error dipertahankan
+                container.removeChild(evict);
+            }
             const toast = document.createElement('div');
             const colors = {
                 success: 'bg-slate-900 text-white border-agro-500',
@@ -4277,13 +4692,14 @@
             };
             toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-l-4 ${colors[type] || colors.success} flex items-center gap-2.5 text-xs font-semibold transition-all duration-300`;
             toast.innerHTML = `<i class="${icons[type] || icons.success} text-lg shrink-0"></i><span></span>`;
-            toast.lastElementChild.textContent = String(message); // teks biasa: pesan dari luar tidak bisa menyisipkan HTML
+            toast.lastElementChild.textContent = msgText; // teks biasa: pesan dari luar tidak bisa menyisipkan HTML
+            if (type === 'error') toast.dataset.err = '1';
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateY(-8px)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, type === 'success' ? 2600 : 4200);
         }
 
         // --- PWA REGISTRATION & INSTALL PROMPT (AUTO-GENERATED CRISP PNG ICON + STANDALONE DETECTION) ---
@@ -4490,6 +4906,7 @@
         function dismissInstallPopup() {
             const installPopup = document.getElementById('pwa-install-popup');
             if (installPopup) installPopup.classList.add('hidden');
+            safeSetItem('agro_install_ask_ts', String(Date.now()));
         }
 
         function triggerInstallFromPopup() {
@@ -4528,9 +4945,39 @@
             if (installPopup) installPopup.classList.remove('hidden');
         }
 
+        // Status koneksi: banner kuning saat offline
+        function syncOfflineBanner() {
+            const b = document.getElementById('offline-banner');
+            if (!b) return;
+            if (navigator.onLine === false) b.classList.remove('hidden'); else b.classList.add('hidden');
+        }
+        window.addEventListener('online', syncOfflineBanner);
+        window.addEventListener('offline', syncOfflineBanner);
+        window.addEventListener('DOMContentLoaded', syncOfflineBanner);
+
+        // Pembaruan aplikasi: bila file baru sudah diunduh di belakang layar, tawarkan muat ulang (tidak memaksa di tengah transaksi)
+        let waitingWorker = null;
+        function applyAppUpdate() {
+            if (waitingWorker) waitingWorker.postMessage('SKIP_WAITING');
+            setTimeout(() => window.location.reload(), 250);
+        }
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                navigator.serviceWorker.register('./sw.js').then(reg => {
+                    const offer = (w) => {
+                        if (w && navigator.serviceWorker.controller && !isPublicCatalogLink) {
+                            waitingWorker = w;
+                            const ub = document.getElementById('update-banner');
+                            if (ub) ub.classList.remove('hidden');
+                        }
+                    };
+                    if (reg.waiting) offer(reg.waiting);
+                    reg.addEventListener('updatefound', () => {
+                        const w = reg.installing;
+                        if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); });
+                    });
+                    setInterval(() => { try { reg.update(); } catch (e) {} }, 30 * 60 * 1000);
+                }).catch(() => {});
             });
         }
 
@@ -4553,6 +5000,32 @@
             }
         }
 
+        // Pintasan kasir (komputer / pemindai barcode): "/" fokus ke kolom cari; Enter menambah produk bila kode SKU persis cocok atau hasil hanya satu
+        window.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) || '';
+            if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !isPublicCatalogLink && !isCustomerMode) {
+                const s = document.getElementById('search-input');
+                if (s && !document.getElementById('view-pos').classList.contains('hidden')) { e.preventDefault(); s.focus(); s.select(); }
+            }
+        });
+        window.addEventListener('DOMContentLoaded', () => {
+            const s = document.getElementById('search-input');
+            if (!s) return;
+            s.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' || isPublicCatalogLink) return;
+                const q = s.value.trim().toLowerCase();
+                if (!q) return;
+                const exact = products.filter(p => String(p.sku || '').toLowerCase() === q);
+                const matches = exact.length === 1 ? exact : products.filter(p => String(p.name || '').toLowerCase().includes(q) || String(p.sku || '').toLowerCase().includes(q));
+                if (matches.length === 1) {
+                    e.preventDefault();
+                    addToCart(matches[0].id);
+                    s.value = '';
+                    renderCatalog();
+                }
+            });
+        });
+
         // --- INITIALIZE APP ---
         window.addEventListener('DOMContentLoaded', async () => {
             await licenseReady; // status Pro diperiksa lebih dulu agar layar tidak sempat menampilkan fitur Pro secara keliru
@@ -4563,6 +5036,17 @@
             applyStoreSettingsToUI();
             renderCategoryFilters();
             renderCatalog();
+            if (!isPublicCatalogLink) {
+                // Pulihkan keranjang yang belum dibayar (misalnya aplikasi tertutup tidak sengaja), hanya untuk produk yang masih ada & stoknya cukup
+                const draft = safeLoadJSON('agro_cart_draft', []);
+                if (Array.isArray(draft)) {
+                    cart = draft.map(it => {
+                        const prod = products.find(p => p.id === (it && it.id));
+                        if (!prod || prod.stock <= 0) return null;
+                        return { id: prod.id, sku: prod.sku, name: prod.name, price: getEffectivePrice(prod), cost: Number(prod.cost || 0), unit: prod.unit, qty: Math.max(1, Math.min(Math.floor(Number(it.qty) || 1), prod.stock)) };
+                    }).filter(Boolean);
+                }
+            }
             renderCart();
             updateKPIs();
             const alreadyInstalled = syncPWAInstallVisibility();
@@ -4595,13 +5079,33 @@
                         showToast('Tips: buat sandi aplikasi di Pengaturan agar data kasir aman bila HP dipinjam.', 'warning');
                     }
                 }, 5000);
-                if (!alreadyInstalled) {
-                    setTimeout(() => {
-                        if (!isAppInstalledStandalone()) {
-                            const installPopup = document.getElementById('pwa-install-popup');
-                            if (installPopup) installPopup.classList.remove('hidden');
+                // Pengingat backup: bila ada transaksi tetapi belum pernah / sudah lama tidak dicadangkan (maks. sekali sehari)
+                setTimeout(() => {
+                    try {
+                        const lastBackup = Number(localStorage.getItem('agro_last_backup_ts') || 0);
+                        const lastNag = Number(localStorage.getItem('agro_backup_nag_ts') || 0);
+                        const DAY = 24 * 3600 * 1000;
+                        if (transactions.length > 0 && Date.now() - lastBackup > 7 * DAY && Date.now() - lastNag > DAY) {
+                            safeSetItem('agro_backup_nag_ts', String(Date.now()));
+                            showToast(lastBackup ? `Sudah ${Math.floor((Date.now() - lastBackup) / DAY)} hari belum backup. Buka Pengaturan lalu Ekspor Backup.` : 'Data belum pernah dibackup. Buka Pengaturan lalu Ekspor Backup agar aman.', 'warning');
                         }
-                    }, 900);
+                    } catch (e) {}
+                }, 9000);
+                // Minta browser agar data aplikasi tidak dihapus otomatis saat memori HP menipis
+                try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+                // Ajakan pasang aplikasi: tidak langsung, hanya sekali dalam 7 hari, dan hanya bila layar sedang tidak sibuk
+                if (!alreadyInstalled) {
+                    const lastAsk = Number(localStorage.getItem('agro_install_ask_ts') || 0);
+                    if (Date.now() - lastAsk > 7 * 24 * 3600 * 1000) {
+                        setTimeout(() => {
+                            const busy = Array.from(document.querySelectorAll('[id$="-modal"]')).some(m => !m.classList.contains('hidden') && m.id !== 'pwa-install-popup');
+                            if (!isAppInstalledStandalone() && !busy && cart.length === 0) {
+                                const installPopup = document.getElementById('pwa-install-popup');
+                                if (installPopup) installPopup.classList.remove('hidden');
+                                safeSetItem('agro_install_ask_ts', String(Date.now()));
+                            }
+                        }, 20000);
+                    }
                 }
             }
         });
